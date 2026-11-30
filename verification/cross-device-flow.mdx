@@ -286,6 +286,7 @@ The request body accepts these fields, and ignores any other:
 |---|---|---|
 | `mode` | `age` or `identity` | `age` |
 | `document_type` | `passport`, `national_id` or `drivers_license` | none |
+| `document_country` | The country the document is from, as a two- or three-letter ISO 3166-1 code (`SE` or `SWE`; `UK` is read as `GB`). It only fills in where the document names no country; where the document names a different one, the document wins and a warning says so. A value that isn't a country code is ignored. | none |
 | `chip_policy` | `optional`: the document photo is required and a chip read adds to it. `required`: the photo and a chip read that proves itself genuine. `instead_of_photo`: a chip read that proves itself genuine replaces the photo, otherwise the user photographs the document. | `optional` |
 | `auto_capture` | `true`: the page takes the document photo once the document is framed, steady and sharp. `false`: the user taps Capture. | `true` |
 

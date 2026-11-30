@@ -213,6 +213,8 @@ curl -X POST https://api.tuteliq.ai/api/v1/verify/identity/submit \
 
 Pass `passport=@passport.jpg` instead of `id_front`/`id_back` when verifying a passport. The `liveness_token` is issued by the liveness challenge step (see `Liveness detection` doc).
 
+**Document country (optional).** Send `document_country` with the country the document is from, as a two- or three-letter ISO 3166-1 code (`SE` or `SWE`; `UK` is read as `GB`). The country the document names always wins: the value only fills in where the document names none, and where it names a different country, a warning says so. A value that isn't a country code is ignored. The age submit endpoint accepts the same field.
+
 ### Response
 
 ```json
