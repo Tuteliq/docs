@@ -16,7 +16,7 @@ Most verification providers give you OCR and a face match. Tuteliq cross-referen
 
 <CardGroup cols={2}>
   <Card title="Age Verification" icon="id-card" href="#age-verification">
-    Confirm user age via document analysis, biometric estimation, or both. Direct-submission API for same-device flows.
+    Confirm user age from a document, a selfie and a liveness capture. Direct-submission API for same-device flows.
   </Card>
   <Card title="Identity Verification" icon="fingerprint" href="#identity-verification">
     Full identity confirmation with document authentication, face matching, liveness detection, and fraud prevention.
@@ -57,56 +57,65 @@ Most verification providers give you OCR and a face match. Tuteliq cross-referen
 
 `POST /api/v1/verify/age/submit`
 
-Verify a user's age through document analysis, biometric age estimation, or both. Returns a verified age range, confidence score, and detailed document intelligence.
+Verify a user's age from a document, a selfie and a liveness capture. Returns the age bracket, whether the user is a minor, the liveness and face-match results, and a signed audit receipt. No personal data (name, date of birth, document number) is returned.
 
-### Verification methods
+### Verification modes
 
-| Method | How it works | Best for |
-|--------|-------------|----------|
-| **Document** | Extracts DOB from government ID via OCR, MRZ parsing, and barcode decoding | High-assurance age gates, parental consent |
-| **Biometric** | Estimates age from a selfie using AgeNet, our own model, run on our infrastructure (child/teen/adult classification) | Frictionless age checks, onboarding flows |
-| **Combined** | Document + biometric with cross-reference. Flags age inconsistencies > 10 years | Maximum assurance: verifies the document belongs to the person |
+The mode is set by your verification settings, per country and region, not by a request field. Send `country` (and `region`) to select the mode and age threshold your settings define for that user.
+
+| Mode | What you send | Best for |
+|------|---------------|----------|
+| **Full** | A document (`id_front` and `id_back`, or `passport`), a `selfie` and a liveness capture. Age is read from the document, and the face on it is matched to the selfie. | High-assurance age gates, parental consent |
+| **Liveness only** | A `selfie` and a liveness capture. The document is not required. | Frictionless age checks, onboarding flows |
 
 ### Request
 
-<CodeGroup>
-```typescript Node.js
-const result = await tuteliq.verifyAge({
-  document: fs.createReadStream('id-front.jpg'),     // Government-issued ID
-  documentBack: fs.createReadStream('id-back.jpg'),  // Optional, enables barcode reading + back cross-ref
-  selfie: fs.createReadStream('selfie.jpg'),          // Optional, for biometric estimation
-  method: 'combined',                                  // 'document' | 'biometric' | 'combined'
-});
+The endpoint takes a `multipart/form-data` body. `selfie` and `liveness_token` are always required.
 
-console.log(result.verified);        // true
-console.log(result.estimated_age);   // 15
-console.log(result.age_range);       // "13-15"
-console.log(result.is_minor);        // true
-console.log(result.confidence);      // 0.97
-console.log(result.document_type);   // "passport"
-```
+| Field | Type | Description |
+|-------|------|-------------|
+| `selfie` | file | A photo of the person's face. |
+| `liveness_token` | string | The token from the liveness capture: a JSON string carrying the signed nonce and the completed challenges from `GET /api/v1/verify/age/challenge`. |
+| `liveness_frame` | file | A frame from the liveness capture. Repeat once per frame, in capture order. |
+| `id_front` | file | Front of the ID document. Required in full mode unless `passport` is sent. |
+| `id_back` | file | Back of the ID document. Required with `id_front` in full mode unless `passport` is sent. |
+| `passport` | file | Passport photo page. Covers both `id_front` and `id_back`. |
+| `document_type` | string | `passport`, `national_id` or `drivers_license`. Any other value is ignored. |
+| `document_country` | string | Optional. The country the document is from, as a two- or three-letter ISO 3166-1 code. |
+| `country` | string | ISO 3166-1 alpha-2 country of the end user (e.g. `GB`). Selects the age threshold and mode. |
+| `region` | string | Region or state code within `country` (e.g. `CA`). Used only with `country`. |
 
-```python Python
-result = client.verify_age(
-    document=open("id-front.jpg", "rb"),
-    document_back=open("id-back.jpg", "rb"),  # Optional
-    selfie=open("selfie.jpg", "rb"),
-    method="combined",
-)
-
-print(result.verified)        # True
-print(result.estimated_age)   # 15
-print(result.age_range)       # "13-15"
-print(result.is_minor)        # True
-```
+Images are PNG, JPEG or WebP.
 
 ```bash cURL
 curl -X POST https://api.tuteliq.ai/api/v1/verify/age/submit \
   -H "Authorization: Bearer YOUR_API_KEY" \
-  -F "document=@id-front.jpg" \
-  -F "document_back=@id-back.jpg" \
+  -F "id_front=@id-front.jpg" \
+  -F "id_back=@id-back.jpg" \
   -F "selfie=@selfie.jpg" \
-  -F "method=combined"
+  -F "liveness_token=YOUR_LIVENESS_TOKEN" \
+  -F "country=GB"
+```
+
+Pass `passport=@passport.jpg` instead of `id_front` and `id_back` for a passport.
+
+The SDKs do not wrap this endpoint, because it needs a live liveness capture from the user's device. To collect an age verification from a user, create a hosted verification session and read the result afterwards:
+
+<CodeGroup>
+```typescript Node.js
+const session = await tuteliq.createVerificationSession({ mode: VerificationMode.AGE });
+// Send the user to session.url, then read the result with the verification ID:
+const result = await tuteliq.getAgeVerification('vrf_abc123');
+console.log(result.status, result.is_minor);
+```
+
+```python Python
+session = await client.create_verification_session(
+    CreateVerificationSessionInput(mode=VerificationMode.AGE)
+)
+# Send the user to session.url, then read the result with the verification ID:
+result = await client.get_age_verification("vrf_abc123")
+print(result.status, result.is_minor)
 ```
 </CodeGroup>
 
@@ -114,23 +123,18 @@ curl -X POST https://api.tuteliq.ai/api/v1/verify/age/submit \
 
 ```json
 {
-  "verified": true,
-  "estimated_age": 15,
-  "age_range": "13-15",
+  "verification_id": "vrf_abc123",
+  "status": "verified",
+  "age_bracket": "13-17",
   "is_minor": true,
-  "confidence": 0.97,
-  "method": "combined",
-  "document_type": "passport",
-  "document_country": "GB",
-  "biometric_age": 15,
-  "document_age": 15,
-  "document": {
-    "ocr_confidence": 94,
-    "mrz_valid": true,
-    "document_number_valid": true,
-    "expired": false
-  },
-  "credits_used": 20
+  "liveness": { "valid": true },
+  "face_match": { "matched": true, "confidence": 0.93, "match_score": 0.96 },
+  "credits_used": 20,
+  "audit_receipt": {
+    "request_id": "req_abc123",
+    "timestamp": "2026-01-01T12:00:00.000Z",
+    "signature": "BASE64_SIGNATURE"
+  }
 }
 ```
 
@@ -138,21 +142,18 @@ curl -X POST https://api.tuteliq.ai/api/v1/verify/age/submit \
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `verified` | boolean | Whether age verification succeeded |
-| `estimated_age` | integer | Best estimate of user's age |
-| `age_range` | string | Tuteliq age bracket: `under-10`, `10-12`, `13-15`, or `14-17` |
-| `is_minor` | boolean | Whether the user is under 18 |
-| `confidence` | float | Confidence score (0.0-1.0) |
-| `method` | string | Method used: `document`, `biometric`, or `combined` |
-| `document_type` | string | Detected document type |
-| `document_country` | string | ISO 3166-1 alpha-2 country code |
-| `biometric_age` | integer | Age estimated from selfie (if provided) |
-| `document_age` | integer | Age from document DOB (if provided) |
-| `document.ocr_confidence` | integer | OCR confidence percentage (0-100) |
-| `document.mrz_valid` | boolean | Whether MRZ check digits passed (if MRZ present) |
-| `document.document_number_valid` | boolean | Whether document number passed algorithmic validation |
-| `document.expired` | boolean | Whether the document has expired |
-| `credits_used` | integer | Credits consumed |
+| `verification_id` | string \| null | ID to retrieve this result later. |
+| `status` | string | `verified`, `failed` or `needs_review`. |
+| `age_bracket` | string \| null | `{threshold}+` (for example `18+`), `13-{threshold - 1}` (for example `13-17`) or `under_13`. The threshold comes from your settings and defaults to 18. |
+| `is_minor` | boolean \| null | Whether the user is under the threshold. |
+| `liveness.valid` | boolean | Whether the liveness checks passed. |
+| `liveness.reason` | string | Why liveness failed, when it did. |
+| `face_match` | object \| null | Document-to-selfie match. `null` when there is no document to match (liveness-only mode). |
+| `face_match.matched` | boolean | Whether the faces match. |
+| `face_match.match_score` | float | How strongly the faces match (0.0-1.0): 0.5 at the match threshold, near 0 for different people. |
+| `face_match.confidence` | float | One minus the face distance. Kept for compatibility; prefer `match_score`. |
+| `credits_used` | number | Credits consumed. |
+| `audit_receipt` | object \| null | Signed proof the input was processed and destroyed: `request_id` (fetch the full receipt via `GET /audit/receipts/:request_id`), `timestamp` and `signature`. |
 
 ### Age extraction sources
 
@@ -305,43 +306,36 @@ Countries with validators but no extractor yet (returns `null` for `national_id`
 
 ## Integration patterns
 
+These patterns use hosted verification sessions: create a session, send the user to `session.url`, and read the outcome with the verification ID once the session completes (the `verification.completed` webhook tells you when).
+
 ### Age gate on sign-up
 
 ```typescript
-// 1. Verify age during sign-up
-const verification = await tuteliq.verifyAge({
-  selfie: selfieStream,
-  method: 'biometric',
-});
+// 1. Start an age verification during sign-up and send the user to session.url
+const session = await tuteliq.createVerificationSession({ mode: VerificationMode.AGE });
 
-// 2. Store the verified age group
-const ageGroup = verification.age_range;  // "13-15"
+// 2. When the session completes, read the outcome with its verification ID
+const verification = await tuteliq.getAgeVerification(verificationId);
 
-// 3. Use verified age group in all safety calls
-const safety = await tuteliq.detectUnsafe({
-  text: messageContent,
-  ageGroup: ageGroup,  // Properly calibrated risk scoring
-});
+// 3. Store the outcome. It carries no age and no personal data.
+if (verification.status === 'verified') {
+  await saveAgeCheck(userId, { isMinor: verification.is_minor });
+}
 ```
 
 ### Parental consent flow (COPPA)
 
 ```typescript
-// 1. Verify child's age
-const childAge = await tuteliq.verifyAge({
-  selfie: childSelfieStream,
-  method: 'biometric',
-});
+// 1. Verify the child's age
+const childAge = await tuteliq.getAgeVerification(childVerificationId);
 
-if (childAge.estimated_age < 13) {
-  // 2. Verify parent's identity
-  const parent = await tuteliq.verifyIdentity({
-    document: parentIdStream,
-    selfie: parentSelfieStream,
-  });
+if (childAge.status === 'verified' && childAge.is_minor) {
+  // 2. Verify the parent's identity (an identity session) and that they are an adult (an age session)
+  const parent = await tuteliq.getIdentityVerification(parentIdentityId);
+  const parentAge = await tuteliq.getAgeVerification(parentAgeId);
 
-  if (parent.verified && !parent.is_minor) {
-    await grantParentalConsent(childUserId, parent);
+  if (parent.status === 'verified' && parentAge.status === 'verified' && parentAge.is_minor === false) {
+    await grantParentalConsent(childUserId, parent.verification_id);
   }
 }
 ```
@@ -349,12 +343,11 @@ if (childAge.estimated_age < 13) {
 ### Moderator/admin verification
 
 ```typescript
-const identity = await tuteliq.verifyIdentity({
-  document: documentStream,
-  selfie: selfieStream,
-});
+// Create an identity session, send the moderator to session.url, then read the outcome
+const session = await tuteliq.createVerificationSession({ mode: VerificationMode.IDENTITY });
+const identity = await tuteliq.getIdentityVerification(verificationId);
 
-if (identity.verified && !identity.is_minor) {
+if (identity.status === 'verified') {
   await grantModeratorRole(userId);
 }
 ```
