@@ -306,43 +306,36 @@ Countries with validators but no extractor yet (returns `null` for `national_id`
 
 ## Integration patterns
 
+These patterns use hosted verification sessions: create a session, send the user to `session.url`, and read the outcome with the verification ID once the session completes (the `verification.completed` webhook tells you when).
+
 ### Age gate on sign-up
 
 ```typescript
-// 1. Verify age during sign-up
-const verification = await tuteliq.verifyAge({
-  selfie: selfieStream,
-  method: 'biometric',
-});
+// 1. Start an age verification during sign-up and send the user to session.url
+const session = await tuteliq.createVerificationSession({ mode: VerificationMode.AGE });
 
-// 2. Store the verified age group
-const ageGroup = verification.age_range;  // "13-15"
+// 2. When the session completes, read the outcome with its verification ID
+const verification = await tuteliq.getAgeVerification(verificationId);
 
-// 3. Use verified age group in all safety calls
-const safety = await tuteliq.detectUnsafe({
-  text: messageContent,
-  ageGroup: ageGroup,  // Properly calibrated risk scoring
-});
+// 3. Store the outcome. It carries no age and no personal data.
+if (verification.status === 'verified') {
+  await saveAgeCheck(userId, { isMinor: verification.is_minor });
+}
 ```
 
 ### Parental consent flow (COPPA)
 
 ```typescript
-// 1. Verify child's age
-const childAge = await tuteliq.verifyAge({
-  selfie: childSelfieStream,
-  method: 'biometric',
-});
+// 1. Verify the child's age
+const childAge = await tuteliq.getAgeVerification(childVerificationId);
 
-if (childAge.estimated_age < 13) {
-  // 2. Verify parent's identity
-  const parent = await tuteliq.verifyIdentity({
-    document: parentIdStream,
-    selfie: parentSelfieStream,
-  });
+if (childAge.status === 'verified' && childAge.is_minor) {
+  // 2. Verify the parent's identity (an identity session) and that they are an adult (an age session)
+  const parent = await tuteliq.getIdentityVerification(parentIdentityId);
+  const parentAge = await tuteliq.getAgeVerification(parentAgeId);
 
-  if (parent.verified && !parent.is_minor) {
-    await grantParentalConsent(childUserId, parent);
+  if (parent.status === 'verified' && parentAge.status === 'verified' && parentAge.is_minor === false) {
+    await grantParentalConsent(childUserId, parent.verification_id);
   }
 }
 ```
@@ -350,12 +343,11 @@ if (childAge.estimated_age < 13) {
 ### Moderator/admin verification
 
 ```typescript
-const identity = await tuteliq.verifyIdentity({
-  document: documentStream,
-  selfie: selfieStream,
-});
+// Create an identity session, send the moderator to session.url, then read the outcome
+const session = await tuteliq.createVerificationSession({ mode: VerificationMode.IDENTITY });
+const identity = await tuteliq.getIdentityVerification(verificationId);
 
-if (identity.verified && !identity.is_minor) {
+if (identity.status === 'verified') {
   await grantModeratorRole(userId);
 }
 ```
