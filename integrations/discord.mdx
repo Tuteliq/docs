@@ -99,11 +99,15 @@ All commands live under the `/tuteliq` prefix and require **Administrator** or *
 When a threat is detected, the alert embed includes interactive buttons:
 
 | Action | Effect |
-|---|---|
-| **Delete Message** | Removes the flagged message from the channel |
-| **Timeout User** | Temporarily mutes the user server-wide |
-| **View Full Report** | Opens the detailed analysis with rationale and context |
-| **Dismiss** | Closes the alert without action |
+| --- | --- |
+| **Delete message** | Removes the flagged message from the channel |
+| **Timeout user** | Temporarily mutes the user server-wide |
+| **Jump to message** | Opens the flagged message in its channel, so you can see the conversation around it |
+| **View full report** | Opens the detailed analysis with rationale and context |
+| **Mark handled** | Records that a moderator has dealt with the alert |
+| **Not harmful** | Marks the alert as a false alarm |
+
+After a moderator takes an action, the alert shows who handled it, for example "Handled by @moderator".
 
 Admins with DM notifications enabled also receive a direct message for high and critical severity threats.
 
