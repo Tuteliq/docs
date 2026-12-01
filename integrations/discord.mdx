@@ -94,6 +94,19 @@ All commands live under the `/tuteliq` prefix and require **Administrator** or *
 | `/tuteliq scams enable/disable` | Also check messages for scams: phishing links, fake support staff, requests for login codes or API keys. Off by default; each message uses one more check |
 | `/tuteliq reset` | Remove all Tuteliq configuration from the server |
 
+## Reading an alert
+
+Each alert in your alerts channel shows:
+
+- **Severity and category**, for example "Critical · Bullying" or "High · Sexual exploitation"
+- **An explanation** of why the message was flagged
+- **Person**: who sent the message
+- **Channel**: where it was sent
+- **Risk**: a score from 0 to 100%
+- **Recommended action**, for example "Review" or "Intervene now"
+- **Message**: the flagged message
+- **Incident ID** and time, for your records
+
 ## Alert actions
 
 When a threat is detected, the alert embed includes interactive buttons:
@@ -111,7 +124,15 @@ After a moderator takes an action, the alert shows who handled it, for example "
 
 Admins with DM notifications enabled also receive a direct message for high and critical severity threats.
 
+## Private channels and direct messages
+
+The bot can only check messages in channels it can see.
+
+- **Private channels:** when you create a private channel, add the Tuteliq bot (or its role) to the channel, then run `/tuteliq monitor add #channel`. Otherwise, messages there aren't checked.
+- **Direct messages:** Discord doesn't let bots read direct messages between members, so conversations in DMs aren't checked.
+
 ## Sensitivity levels
+
 
 | Level | Threshold | Best for |
 |---|---|---|
