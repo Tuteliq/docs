@@ -55,7 +55,7 @@ npm start
 
 <Steps>
   <Step title="Configure your API key">
-    Run `/tuteliq setup` and enter your Tuteliq API key (starts with `tq_`). The key is encrypted at rest with AES-256.
+    In any channel in your server, type `/tuteliq setup` in the message box and press Enter, then enter your Tuteliq API key (starts with `tq_`). The key is encrypted at rest with AES-256. Setup creates a private #tuteliq-alerts channel, where alerts are posted.
   </Step>
   <Step title="Add channels to monitor">
     Run `/tuteliq monitor add #channel` for each text channel you want to protect.
@@ -94,20 +94,45 @@ All commands live under the `/tuteliq` prefix and require **Administrator** or *
 | `/tuteliq scams enable/disable` | Also check messages for scams: phishing links, fake support staff, requests for login codes or API keys. Off by default; each message uses one more check |
 | `/tuteliq reset` | Remove all Tuteliq configuration from the server |
 
+## Reading an alert
+
+Each alert in your alerts channel shows:
+
+- **Severity and category**, for example "Critical · Bullying" or "High · Sexual exploitation"
+- **An explanation** of why the message was flagged
+- **Person**: who sent the message
+- **Channel**: where it was sent
+- **Risk**: a score from 0 to 100%
+- **Recommended action**, for example "Review" or "Intervene now"
+- **Message**: the flagged message
+- **Incident ID** and time, for your records
+
 ## Alert actions
 
 When a threat is detected, the alert embed includes interactive buttons:
 
 | Action | Effect |
-|---|---|
-| **Delete Message** | Removes the flagged message from the channel |
-| **Timeout User** | Temporarily mutes the user server-wide |
-| **View Full Report** | Opens the detailed analysis with rationale and context |
-| **Dismiss** | Closes the alert without action |
+| --- | --- |
+| **Delete message** | Removes the flagged message from the channel |
+| **Timeout user** | Temporarily mutes the user server-wide |
+| **Jump to message** | Opens the flagged message in its channel, so you can see the conversation around it |
+| **View full report** | Opens the detailed analysis with rationale and context |
+| **Mark handled** | Records that a moderator has dealt with the alert |
+| **Not harmful** | Marks the alert as a false alarm |
+
+After a moderator takes an action, the alert shows who handled it, for example "Handled by @moderator".
 
 Admins with DM notifications enabled also receive a direct message for high and critical severity threats.
 
+## Private channels and direct messages
+
+The bot can only check messages in channels it can see.
+
+- **Private channels:** when you create a private channel, add the Tuteliq bot (or its role) to the channel, then run `/tuteliq monitor add #channel`. Otherwise, messages there aren't checked.
+- **Direct messages:** Discord doesn't let bots read direct messages between members, so conversations in DMs aren't checked.
+
 ## Sensitivity levels
+
 
 | Level | Threshold | Best for |
 |---|---|---|
