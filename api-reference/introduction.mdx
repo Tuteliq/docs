@@ -421,10 +421,14 @@ resending history, and without anything being stored server-side. See
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `support_threshold` | string | `"high"` | Minimum severity to include crisis helplines. Values: `low`, `medium`, `high`, `critical`. Critical severity **always** includes support resources. |
-| `verdict_only` | boolean | `false` | Fast mode. Skips generating `action_detail`, the moderator-facing expansion of `recommended_action`. The verdict itself (`severity`, `risk_score`, categories, `recommended_action`) and `rationale` are unchanged. See [Fast mode](/fast-mode). |
+| `verdict_only` | boolean | `false` | Fast mode. Skips generating `action_detail`, the moderator-facing expansion of `recommended_action`. The verdict itself (`severity`, `risk_score`, categories, `recommended_action`) and `rationale` are unchanged. **Recommended for programmatic use:** set it when your code branches on the verdict fields and does not render the response for a person. See [Fast mode](/fast-mode). |
 | `include_evidence` | boolean | `true` | Fraud and extended-harm endpoints. Include evidence excerpts with flagged phrases and weights. |
 | `flag_profanity` | boolean | `false` | `/safety/bullying` and `/safety/unsafe`. Adds a deterministic word-list `profanity` block. Never affects the verdict, and costs no extra credits. |
 | `flag_risk_terms` | boolean | `false` | `/safety/bullying` and `/safety/unsafe`. Adds a deterministic `risk_terms` block for bare drug and violence terms. Never affects the verdict. |
+
+<Tip>
+  **Building a pipeline, not a UI?** The standard response is written for a person reading it: a rationale for a moderator and a helpline block on a positive hit. If your code keys logic on `risk_score`, `severity` and `recommended_action`, use `verdict_only: true` as your default on detection calls, not only when latency matters. Use the standard response where a human reviews the case. See [Fast mode](/fast-mode).
+</Tip>
 
 ## Stateless by Design
 
