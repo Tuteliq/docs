@@ -97,6 +97,7 @@ All commands live under the `/tuteliq` prefix and require **Administrator** or *
 | `/tuteliq status` | View bot status, rate limits, and quota usage |
 | `/tuteliq link` | Generate a parent link code (expires in 15 minutes) |
 | `/tuteliq scams enable/disable` | Also check messages for scams: phishing links, fake support staff, requests for login codes or API keys. Off by default; each message uses one more check |
+| `/tuteliq language <language>` | Choose the language for Tuteliq's buttons, alerts and replies on your server. English by default |
 | `/tuteliq reset` | Remove all Tuteliq configuration from the server |
 
 ## Reading an alert
@@ -134,9 +135,32 @@ Admins with DM notifications enabled also receive a direct message for high and 
 The bot can only check messages in channels it can see.
 
 - **Private channels:** when you create a private channel, add the Tuteliq bot (or its role) to the channel, then run `/tuteliq monitor add #channel`. Otherwise, messages there aren't checked.
-- **Direct messages:** Discord doesn't let bots read direct messages between members, so conversations in DMs aren't checked.
+- **Direct messages:** Discord doesn't let bots read direct messages between members, so conversations in DMs aren't checked. A member can still forward a worrying message to Tuteliq to check it privately (see [Check messages on your own account](#check-messages-on-your-own-account)).
 
 Private threads are monitored as long as the Tuteliq role has the **Manage Threads** permission (see Quick start).
+
+## Languages
+
+Tuteliq's buttons, alerts, cards and replies are available in English, Español, Português (Brasil), Deutsch and Français. English is the default.
+
+- **Your server:** choose the language when setup completes, or later with `/tuteliq language`. Alerts, buttons and replies to your moderators use it.
+- **Slash commands:** Discord shows command descriptions in each person's own Discord language.
+- **Personal checks:** replies follow the person's own Discord language.
+
+The explanation of why a message was flagged is written by Tuteliq in English, whatever the language.
+
+## Check messages on your own account
+
+Children and parents can check a message privately, anywhere on Discord. Only the person checking sees the result, and Tuteliq does not save the message.
+
+1. Add Tuteliq to your account: open [this link](https://discord.com/oauth2/authorize?client_id=1470719024320090154&integration_type=1&scope=applications.commands) and choose **Add to My Apps**. You can also click Tuteliq in a server's member list and choose **Add App**.
+2. Run `/tuteliq-me connect` and sign in with a Tuteliq account, for example a parent's. Checks use that account's credits.
+3. Check a message in any of these ways:
+   - **Send it to Tuteliq:** open a direct message with Tuteliq and forward the message, paste the text or send a screenshot. Forwarding is the most accurate, because Tuteliq can tell it was written by someone else.
+   - **From the message:** right-click it (or long-press on mobile), then choose **Apps** > **Check with Tuteliq**.
+   - **Before sending:** use `/tuteliq-me check-before-send`.
+
+If the result is worrying, **Tell my parent** shares that one check with the connected Tuteliq account.
 
 ## Leaving channels out
 
