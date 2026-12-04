@@ -65,6 +65,9 @@ npm start
   <Step title="Set the alert channel">
     Run `/tuteliq alerts channel #admin-alerts` to choose where safety alerts are posted.
   </Step>
+  <Step title="Let Tuteliq see private threads">
+    Give the Tuteliq role the **Manage Threads** permission (Server Settings > Roles > Tuteliq), so it can monitor private threads. Run `/tuteliq status` to check nothing is missing.
+  </Step>
 </Steps>
 
 ## How it works
@@ -100,13 +103,12 @@ All commands live under the `/tuteliq` prefix and require **Administrator** or *
 
 Each alert in your alerts channel shows:
 
-- **Severity and category**, for example "Critical · Bullying" or "High · Sexual exploitation"
-- **An explanation** of why the message was flagged
-- **Person**: who sent the message
-- **Channel**: where it was sent
-- **Risk**: a score from 0 to 100%
+- **Severity and category**, for example "Critical risk · Grooming risk" or "High risk · Bullying"
+- **An explanation** of why the message was flagged, including earlier messages in the conversation where relevant
+- **The flagged message**
+- **Who sent it, where, and the risk score** (0–100%)
+- **How to respond**, with guidance for that category and support lines for your region. Grooming alerts include child protection services
 - **Recommended action**, for example "Review" or "Intervene now"
-- **Message**: the flagged message
 - **Incident ID** and time, for your records
 
 ## Alert actions
@@ -114,15 +116,16 @@ Each alert in your alerts channel shows:
 When a threat is detected, the alert embed includes interactive buttons:
 
 | Action | Effect |
-| --- | --- |
-| **Delete message** | Removes the flagged message from the channel |
-| **Timeout user** | Temporarily mutes the user server-wide |
+|---|---|
+| **Delete** | Removes the flagged message from the channel |
+| **Timeout** | Temporarily mutes the user server-wide |
 | **Jump to message** | Opens the flagged message in its channel, so you can see the conversation around it |
-| **View full report** | Opens the detailed analysis with rationale and context |
-| **Mark handled** | Records that a moderator has dealt with the alert |
+| **Report to Discord** | Opens Discord's support form so you can report the user. Shown on grooming alerts |
+| **Full report** | Opens the detailed analysis with rationale and context |
+| **Handled** | Records that a moderator has dealt with the alert |
 | **Not harmful** | Marks the alert as a false alarm |
 
-After a moderator takes an action, the alert shows who handled it, for example "Handled by @moderator".
+When a moderator takes an action, the alert records what was done, who did it and when, for example "Message deleted by @moderator".
 
 Admins with DM notifications enabled also receive a direct message for high and critical severity threats.
 
@@ -133,8 +136,13 @@ The bot can only check messages in channels it can see.
 - **Private channels:** when you create a private channel, add the Tuteliq bot (or its role) to the channel, then run `/tuteliq monitor add #channel`. Otherwise, messages there aren't checked.
 - **Direct messages:** Discord doesn't let bots read direct messages between members, so conversations in DMs aren't checked.
 
-## Sensitivity levels
+Private threads are monitored as long as the Tuteliq role has the **Manage Threads** permission (see Quick start).
 
+## Leaving channels out
+
+To stop Tuteliq monitoring a channel or category, such as a staff channel, run `/tuteliq monitor exclude` and choose it. `/tuteliq status` shows how many channels are left out on purpose.
+
+## Sensitivity levels
 
 | Level | Threshold | Best for |
 |---|---|---|
