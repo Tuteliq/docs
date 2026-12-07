@@ -110,6 +110,7 @@
               "integrations/vercel-ai-sdk",
               "integrations/roblox",
               "integrations/discord",
+              "integrations/discord-parents",
               "integrations/slack",
               "integrations/telegram"
             ]
