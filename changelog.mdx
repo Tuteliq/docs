@@ -21,6 +21,34 @@ endpoint). They are left as published rather than renumbered, so anything that
 already cites them still resolves.
 </Info>
 
+## 7 December 2026
+
+### Fixed: voice streaming raises alerts as the REST endpoints do
+
+The voice streaming endpoint now raises `bullying`, `unsafe` and `grooming` alerts where the analysis
+finds the harm, the same verdict the REST endpoints use to record an incident, with the incident and
+webhooks that follow. Every `risk_score` on the stream is from 0 to 1, as documented. The `risk_score`
+of a `visual` alert was sent from 0 to 100 and is now from 0 to 1, like the `frame_analysis` event it
+comes from; if you read it on the old scale, divide your threshold by 100. The session summary's
+`overall_risk` now follows its `overall_risk_score`. See [Voice & Video Streaming](/voice-streaming).
+
+### Changed: each voice flush is read with the conversation so far
+
+The bullying and unsafe-content analyses of a voice stream now carry the session's derived
+conversation state from one flush to the next, as `continuation_token` does on the REST endpoints.
+Harm that builds over a session is read as one conversation. No words are kept.
+
+### Fixed: the last words before `end` are analyzed, and silence is free
+
+An `end` message now waits for the flush in progress and analyzes the audio still buffered before the
+`session_summary`. A flush with no speech, only silence or sounds such as typing, is no longer
+analyzed or charged.
+
+### Fixed: raw PCM is accepted on the voice stream
+
+Raw PCM (16-bit little-endian, 16 kHz, mono), the recommended stream format, is now decoded. Until
+this fix, every flush of raw PCM returned `WS_10006`.
+
 ## 26 November 2026
 
 ### Changed: the prescreen lexicon is a hint, never a reason to skip analysis
