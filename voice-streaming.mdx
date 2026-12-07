@@ -11,10 +11,16 @@ Tuteliq provides a WebSocket-based streaming endpoint that transcribes audio in 
 ## Endpoint
 
 ```
-wss://api.tuteliq.ai/api/v1/safety/voice/stream?api_key=YOUR_API_KEY
+wss://api.tuteliq.ai/api/v1/safety/voice/stream
 ```
 
-Authentication is handled via the `api_key` query parameter or the `Authorization: Bearer YOUR_API_KEY` header. The connection will be rejected with a `4001` close code if the key is invalid or expired.
+Authenticate with the `Authorization: Bearer YOUR_API_KEY` header. Browsers cannot set headers on a WebSocket, so a browser client passes the key as a subprotocol instead: `new WebSocket(url, ["tuteliq", "tuteliq.apikey.YOUR_API_KEY"])`. The server answers with `tuteliq` only, so the key never appears in a response.
+
+<Warning>
+  A key in the URL (`?api_key=`) is refused with close code `4001`, because URLs end up in access logs and browser history. If you ever sent a key that way, rotate it.
+</Warning>
+
+The connection is rejected with close code `4001` if the key is missing, invalid or expired.
 
 ### Connection Limits
 
@@ -40,7 +46,7 @@ Send media data as **binary WebSocket frames**. A prefix byte discriminates betw
 
 ### Audio Format
 
-The recommended audio format is:
+The recommended audio format is raw PCM:
 
 | Parameter   | Value          |
 |-------------|----------------|
@@ -49,9 +55,9 @@ The recommended audio format is:
 | Channels    | 1 (mono)       |
 | Chunk Size  | 4096–32768 bytes |
 
-<Note>
-  Other sample rates (8 kHz, 44.1 kHz, 48 kHz) are accepted but will be resampled server-side, which adds latency. 16 kHz mono gives the best balance of accuracy and speed.
-</Note>
+Raw PCM has no header, so it must be exactly this format. Mix stereo down to mono and resample other rates to 16 kHz before sending, with a resampler that filters first (for example ffmpeg or libsamplerate), so speech is not distorted.
+
+A continuous MP3 or Ogg stream is also accepted, at any sample rate; it is resampled server-side, which adds a little latency. Chunks from a browser `MediaRecorder` (WebM) are not supported: only the first chunk carries the header the rest need, so send PCM from an `AudioWorklet` instead.
 
 ### Video Frames
 
@@ -82,7 +88,7 @@ ws.send(tagged);
     The server sends JSON text frames containing transcriptions, safety alerts, and video frame analysis results.
   </Step>
   <Step title="End Session">
-    Send a `{"type": "end"}` message or close the connection. The server flushes remaining data and sends a `session_summary` event.
+    Send a `{"type": "end"}` message. The server finishes the flush in progress, analyzes the audio still buffered, sends their events, then sends a `session_summary` event and closes the connection. Closing the connection without `end` discards the buffered audio and sends no summary.
   </Step>
 </Steps>
 
@@ -117,7 +123,7 @@ Update session settings at any time. The server responds with a `config_updated`
 
 ### End
 
-Gracefully close the session. The server flushes remaining data and sends a summary.
+Gracefully close the session. The server finishes the flush in progress and analyzes the audio still buffered before it sends the summary, so the last words before the end are analyzed. Wait for `session_summary` before you close the connection.
 
 ```json
 { "type": "end" }
@@ -160,7 +166,11 @@ Emitted after each audio flush with transcribed text and timestamped segments.
 
 ### `alert`
 
-Safety concern detected in the latest audio flush.
+Safety concern detected in the latest audio flush. A flush raises an alert when the analysis finds the harm, the same verdict the REST endpoints use to record an incident, and the incident and webhooks follow as they do for those endpoints. `risk_score` is from 0 to 1, as everywhere in the API.
+
+Each flush is read with the conversation so far: the bullying and unsafe-content analyses carry the same derived state as a `continuation_token` on the REST endpoints, and grooming reads the session's recent messages. Harm that builds across a session, such as distress rising over several minutes, is read as one conversation. Only derived signals are kept, never the words, and only for the session.
+
+The `emotions` category is informational: it comes with every flush that has speech, with `severity: "info"` and `risk_score: 0`, and never creates an incident.
 
 ```json
 {
@@ -183,7 +193,7 @@ Categories: `bullying`, `unsafe`, `grooming`, `emotions`, `visual`.
 
 ### `frame_analysis`
 
-Emitted for each analyzed video frame when `enable_video` is true.
+Emitted for each analyzed video frame when `enable_video` is true. Its `risk_score` is from 0 to 1, as is the `risk_score` of a `visual` alert.
 
 ```json
 {
@@ -207,7 +217,7 @@ Emitted for each analyzed video frame when `enable_video` is true.
 
 ### `session_summary`
 
-Sent when the session ends (via `end` message or connection close).
+Sent when the session ends with an `end` message or reaches the maximum duration.
 
 ```json
 {
@@ -251,9 +261,9 @@ Sent when something goes wrong.
 ```javascript Node.js
 import WebSocket from "ws";
 
-const ws = new WebSocket(
-  "wss://api.tuteliq.ai/api/v1/safety/voice/stream?api_key=YOUR_API_KEY"
-);
+const ws = new WebSocket("wss://api.tuteliq.ai/api/v1/safety/voice/stream", {
+  headers: { Authorization: "Bearer YOUR_API_KEY" },
+});
 
 ws.on("open", () => {
   // Configure for voice + video monitoring
@@ -266,7 +276,7 @@ ws.on("open", () => {
     context: { age_group: "11-13" },
   }));
 
-  // Stream audio from a source (e.g., microphone, file, or RTC track)
+  // Stream 16 kHz mono 16-bit PCM from a source (e.g., microphone, file, or RTC track)
   const audioStream = getAudioStream();
   audioStream.on("data", (chunk) => {
     if (ws.readyState === WebSocket.OPEN) {
@@ -326,10 +336,10 @@ function endSession() {
 
 | Action | Credits |
 |--------|---------|
-| Audio flush (transcription + analysis) | 7 per flush |
+| Audio flush with speech (transcription + analysis) | 7 per flush |
 | Video frame analysis | 7 per frame |
 
-Credits are deducted as each flush or frame is processed. Use the `interval_seconds` and `frame_interval_seconds` settings to control how frequently credits are consumed.
+Credits are deducted as each flush or frame is processed. A flush with no speech, only silence or sounds such as typing or music, sends no `transcription` event, is not analyzed and costs nothing. Use the `interval_seconds` and `frame_interval_seconds` settings to control how frequently credits are consumed.
 
 ## Session Limits
 
