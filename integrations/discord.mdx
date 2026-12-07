@@ -92,9 +92,14 @@ All commands live under the `/tuteliq` prefix and require **Administrator** or *
 | `/tuteliq alerts channel #channel` | Set the channel for safety alerts |
 | `/tuteliq alerts dm enable/disable` | Toggle admin DM notifications for high/critical threats |
 | `/tuteliq alerts test` | Send a test alert to verify setup |
+| `/tuteliq alerts safeguarding-role @role` | Ping a child-safety role on every grooming and child-exploitation alert. Run it without a role to stop |
+| `/tuteliq alerts digest enable/disable` | Collect low-severity alerts into one daily message instead of posting each one |
+| `/tuteliq alerts auto-action <action>` | Act on critical alerts straight away: off (default), delete the message, or delete it and time the member out for 24 hours. See [Automatic action](#automatic-action-on-critical-alerts) |
+| `/tuteliq history @member` | A member's past alerts in this server and how each was handled |
+| `/tuteliq summary` | Turn the weekly summary (`toggle`) and the monthly safety report (`monthly`) on or off |
 | `/tuteliq sensitivity set <level>` | Set detection sensitivity |
 | `/tuteliq sensitivity view` | View current sensitivity settings and thresholds |
-| `/tuteliq status` | View bot status, rate limits, and quota usage |
+| `/tuteliq status` | View bot status, usage, missing permissions and the last 30 days of alerts |
 | `/tuteliq link` | Generate a parent link code (expires in 15 minutes) |
 | `/tuteliq scams enable/disable` | Also check messages for scams: phishing links, fake support staff, requests for login codes or API keys. Off by default; each message uses one more check |
 | `/tuteliq language <language>` | Choose the language for Tuteliq's buttons, alerts and replies on your server. English by default |
@@ -123,12 +128,46 @@ When a threat is detected, the alert embed includes interactive buttons:
 | **Jump to message** | Opens the flagged message in its channel, so you can see the conversation around it |
 | **Report to Discord** | Opens Discord's support form so you can report the user. Shown on grooming alerts |
 | **Full report** | Opens the detailed analysis with rationale and context |
+| **Evidence report** | Sends you a text file with everything needed to report the alert to the police, a child-protection service or Discord. See [Evidence report](#evidence-report) |
 | **Handled** | Records that a moderator has dealt with the alert |
 | **Not harmful** | Marks the alert as a false alarm |
 
 When a moderator takes an action, the alert records what was done, who did it and when, for example "Message deleted by @moderator".
 
 Admins with DM notifications enabled also receive a direct message for high and critical severity threats.
+
+Profile alerts (a member's name or avatar) also show when the member's Discord account was created. A new account is context, not proof: many belong to children.
+
+## Evidence report
+
+**Evidence report** on an alert sends you, privately, a text file you can hand to the police, a child-protection service or Discord Trust & Safety. It contains what was detected and when, the server, channel and message IDs, the member's username, ID and account creation date, Tuteliq's explanation, the message as quoted on the alert, and every action moderators took.
+
+Tuteliq does not store message text, so the quote comes from the alert itself. The report is made when you ask for it, is not saved anywhere and uses no credits. Moderators who can act on alerts, and members with the safeguarding role, can use it.
+
+<Tip>
+  Save the report before deleting a message from a grooming or child-exploitation alert. Once a message is deleted, it can no longer be reported to Discord from its link.
+</Tip>
+
+## Automatic action on critical alerts
+
+At night or at weekends, nobody may see an alert for hours. With `/tuteliq alerts auto-action`, Tuteliq acts on critical alerts as soon as it posts them:
+
+- **Delete the message**, or
+- **Delete and time out for 24 hours**, which lifts on its own if nobody looks.
+
+The alert is always posted first, and Tuteliq acts only once it is in your alerts channel. The alert then records what Tuteliq did, or why it could not, and keeps its buttons, so a moderator still reviews it. It is off by default.
+
+- Messages from grooming and child-exploitation alerts are **never deleted automatically**, so the evidence is kept for a report. With "delete and time out", the member is timed out to stop the contact and the message stays.
+- Tuteliq never acts automatically on profile alerts, on lower severities, or on self-harm and distress alerts, where the person may need support.
+- Tuteliq needs **Manage Messages** to delete, and **Moderate Members** as well to time out. `/tuteliq status` shows the setting and any missing permission.
+
+## Keeping up to date
+
+- **Child-safety role:** `/tuteliq alerts safeguarding-role` pings your safeguarding lead on every grooming and child-exploitation alert, whatever its severity.
+- **Daily digest:** `/tuteliq alerts digest enable` collects low-severity alerts into one message a day. Higher-severity alerts, and every child-safety or self-harm alert, are still posted straight away.
+- **Status:** `/tuteliq status` shows the last 30 days of alerts. If many are marked not harmful, it suggests a lower sensitivity.
+- **Weekly summary and monthly report:** with `/tuteliq summary`, Tuteliq posts a weekly summary, and on the 1st of each month a safety report for the month before: alerts by type, how many were handled or marked not harmful, how long moderators took to first act, and the change from the month before.
+- **Credits:** Tuteliq warns the server before its credits for the month run out, with a link to add more, so protection does not stop without notice.
 
 ## Private channels and direct messages
 
@@ -141,11 +180,11 @@ Private threads are monitored as long as the Tuteliq role has the **Manage Threa
 
 ## Languages
 
-Tuteliq's buttons, alerts, cards and replies are available in English, Español, Português (Brasil), Deutsch and Français. English is the default.
+Tuteliq's buttons, alerts, cards and replies are available in all 32 languages Tuteliq supports. English is the default.
 
-- **Your server:** choose the language when setup completes, or later with `/tuteliq language`. Alerts, buttons and replies to your moderators use it.
+- **Your server:** choose the language when setup completes, or later with `/tuteliq language`, which suggests languages as you type. Alerts, buttons, summaries and replies to your moderators use it.
 - **Slash commands:** Discord shows command descriptions in each person's own Discord language.
-- **Personal checks:** replies follow the person's own Discord language.
+- **Personal checks:** replies, and the **Check with Tuteliq** menu item, follow the person's own Discord language.
 
 The explanation of why a message was flagged is written by Tuteliq in English, whatever the language.
 
@@ -160,7 +199,7 @@ Children and parents can check a message privately, anywhere on Discord. Only th
    - **From the message:** right-click it (or long-press on mobile), then choose **Apps** > **Check with Tuteliq**.
    - **Before sending:** use `/tuteliq-me check-before-send`.
 
-If the result is worrying, **Tell my parent** shares that one check with the connected Tuteliq account.
+If the result is worrying, **Tell my parent** shares that one check with the connected Tuteliq account: its owner gets an email and the check appears in the dashboard.
 
 Parents: see [Discord for parents](/integrations/discord-parents) for setting this up with your child.
 
