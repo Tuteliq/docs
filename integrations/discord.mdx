@@ -58,14 +58,14 @@ npm start
 ## Quick start
 
 <Steps>
-  <Step title="Configure your API key">
-    In any channel in your server, type `/tuteliq setup` in the message box and press Enter, then enter your Tuteliq API key (starts with `tq_`). The key is encrypted at rest with AES-256. Setup creates a private #tuteliq-alerts channel, where alerts are posted.
+  <Step title="Connect Tuteliq">
+    In any channel in your server, type `/tuteliq setup` in the message box and press Enter. Click **Connect with Tuteliq** and sign in to your Tuteliq account in the browser. The link is only for you and expires after 10 minutes, and your API key is never shown or typed in Discord. Prefer to use a key? Choose **Use an API key instead** and paste your key (starts with `tq_`); it is stored encrypted. Setup creates a private #tuteliq-alerts channel, where alerts are posted.
   </Step>
-  <Step title="Add channels to monitor">
-    Run `/tuteliq monitor add #channel` for each text channel you want to protect.
+  <Step title="Choose channels to monitor">
+    When setup finishes, click **Monitor all channels** to protect every channel Tuteliq can see, including new ones, or **Choose channels** to pick them. The buttons are in #tuteliq-alerts if you signed in, or in your setup reply if you used a key. You can also run `/tuteliq monitor add #channel` at any time.
   </Step>
-  <Step title="Set the alert channel">
-    Run `/tuteliq alerts channel #admin-alerts` to choose where safety alerts are posted.
+  <Step title="Choose a different alert channel (optional)">
+    Alerts go to #tuteliq-alerts. To use another channel, run `/tuteliq alerts channel #channel`.
   </Step>
   <Step title="Let Tuteliq see private threads">
     Give the Tuteliq role the **Manage Threads** permission (Server Settings > Roles > Tuteliq), so it can monitor private threads. Run `/tuteliq status` to check nothing is missing.
@@ -87,7 +87,7 @@ All commands live under the `/tuteliq` prefix and need **Administrator** or **Ma
 
 | Command | Description |
 |---|---|
-| `/tuteliq setup` | Configure the bot with your Tuteliq API key |
+| `/tuteliq setup` | Connect your server to Tuteliq (sign in, or use an API key) |
 | `/tuteliq help` | List the commands and what each one does |
 | `/tuteliq monitor all enable/disable` | Monitor every channel the bot can see, including new ones |
 | `/tuteliq monitor add #channel` | Start monitoring a text channel |
