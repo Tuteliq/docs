@@ -3,10 +3,10 @@ title: Discord Integration
 sidebarTitle: Discord
 icon: discord
 description: AI-powered child safety monitoring for Discord servers
-keywords: [discord, bot, integration, chat moderation, child safety]
+keywords: [discord, bot, integration, chat moderation, voice moderation, child safety]
 ---
 
-The Tuteliq Discord bot monitors text channels for grooming, bullying, and unsafe content in real time using the Tuteliq API. Add the hosted bot with one click or self-host on your own infrastructure.
+The Tuteliq Discord bot monitors text channels, and voice channels in a pilot, for grooming, bullying, self-harm and unsafe content in real time using the Tuteliq API. Add the hosted bot with one click or self-host on your own infrastructure.
 
 <CardGroup cols={3}>
   <Card title="Add to Discord" icon="robot" href="https://discord.com/oauth2/authorize?client_id=1470719024320090154&scope=bot+applications.commands&permissions=1116825807888">
@@ -35,6 +35,8 @@ The link asks for exactly the permissions the bot uses:
 - Moderate Members: the **Timeout** button on alerts
 - Manage Nicknames: the **Reset name** button on name alerts
 - Manage Threads: see and check private threads in the channels you monitor
+
+For [voice channels](#voice-channels-pilot), Tuteliq also needs **Connect** on each voice channel it listens in (most servers allow it for everyone), and **Move Members** for the **Disconnect** button. The link above does not ask for Move Members: add it to the Tuteliq role if you use voice.
 
 To time someone out, the Tuteliq role must be above that member's highest role in **Server Settings > Roles**. If you added the bot with an older link, enable the missing permissions on the Tuteliq role there; `/tuteliq status` tells you if anything is missing.
 
@@ -81,15 +83,19 @@ Messages in monitored channels flow through a multi-stage pipeline:
 
 ## Slash commands
 
-All commands live under the `/tuteliq` prefix and require **Administrator** or **Manage Server** permission.
+All commands live under the `/tuteliq` prefix and need **Administrator** or **Manage Server** permission. Discord shows them to administrators; to let members with Manage Server use them, allow their role in **Server Settings > Integrations > Tuteliq**. Replies are only visible to the person who ran the command.
 
 | Command | Description |
 |---|---|
 | `/tuteliq setup` | Configure the bot with your Tuteliq API key |
+| `/tuteliq help` | List the commands and what each one does |
+| `/tuteliq monitor all enable/disable` | Monitor every channel the bot can see, including new ones |
 | `/tuteliq monitor add #channel` | Start monitoring a text channel |
 | `/tuteliq monitor remove #channel` | Stop monitoring a channel |
 | `/tuteliq monitor list` | List all monitored channels |
+| `/tuteliq monitor exclude/include` | Leave a channel or category out on purpose, such as staff-only, or stop leaving it out |
 | `/tuteliq alerts channel #channel` | Set the channel for safety alerts |
+| `/tuteliq alerts role @role` | Mention a role on high and critical alerts. Run it without a role to stop |
 | `/tuteliq alerts dm enable/disable` | Toggle admin DM notifications for high/critical threats |
 | `/tuteliq alerts test` | Send a test alert to verify setup |
 | `/tuteliq alerts safeguarding-role @role` | Ping a child-safety role on every grooming and child-exploitation alert. Run it without a role to stop |
@@ -101,6 +107,15 @@ All commands live under the `/tuteliq` prefix and require **Administrator** or *
 | `/tuteliq sensitivity view` | View current sensitivity settings and thresholds |
 | `/tuteliq status` | View bot status, usage, missing permissions and the last 30 days of alerts |
 | `/tuteliq link` | Generate a parent link code (expires in 15 minutes) |
+| `/tuteliq audience <audience>` | Who the server is for: teens (13 to 17), mixed ages or adults only. Servers with teens are checked with children in mind |
+| `/tuteliq country <code>` | Your country, so alerts show local crisis lines |
+| `/tuteliq images enable/disable` | Also check image attachments, including text inside images. Each image uses credits |
+| `/tuteliq private-images enable/disable` | Also check images for sexual content, including of minors. Uses more credits per image |
+| `/tuteliq profiles enable/disable` | Check members' names and avatars when they join or change them |
+| `/tuteliq privacy enable/disable` | Remove messages that share private details such as a phone number, home address or card number, and send the author a copy without them. Each message uses one more check |
+| `/tuteliq notice #channel` | Post a notice telling members the server is protected by Tuteliq |
+| `/tuteliq voice add/remove #voice-channel` | Listen in a voice channel while members are in it, or stop. Pilot, see [Voice channels](#voice-channels-pilot) |
+| `/tuteliq voice limit <credits>` | The most credits voice monitoring may use in a day |
 | `/tuteliq scams enable/disable` | Also check messages for scams: phishing links, fake support staff, requests for login codes or API keys. Off by default; each message uses one more check |
 | `/tuteliq language <language>` | Choose the language for Tuteliq's buttons, alerts and replies on your server. English by default |
 | `/tuteliq reset` | Remove all Tuteliq configuration from the server |
@@ -124,7 +139,8 @@ When a threat is detected, the alert embed includes interactive buttons:
 | Action | Effect |
 |---|---|
 | **Delete** | Removes the flagged message from the channel |
-| **Timeout** | Temporarily mutes the user server-wide |
+| **Disconnect** | Removes the speaker from the voice channel. Shown on voice alerts instead of Delete |
+| **Timeout** | Mutes the user server-wide for 10 minutes |
 | **Jump to message** | Opens the flagged message in its channel, so you can see the conversation around it |
 | **Report to Discord** | Opens Discord's support form so you can report the user. Shown on grooming alerts |
 | **Full report** | Opens the detailed analysis with rationale and context |
@@ -155,6 +171,8 @@ At night or at weekends, nobody may see an alert for hours. With `/tuteliq alert
 - **Delete the message**, or
 - **Delete and time out for 24 hours**, which lifts on its own if nobody looks.
 
+On a voice alert there is no message to delete, so Tuteliq disconnects the speaker from the voice channel instead.
+
 The alert is always posted first, and Tuteliq acts only once it is in your alerts channel. The alert then records what Tuteliq did, or why it could not, and keeps its buttons, so a moderator still reviews it. It is off by default.
 
 - Messages from grooming and child-exploitation alerts are **never deleted automatically**, so the evidence is kept for a report. With "delete and time out", the member is timed out to stop the contact and the message stays.
@@ -174,7 +192,7 @@ The alert is always posted first, and Tuteliq acts only once it is in your alert
 The bot can only check messages in channels it can see.
 
 - **Private channels:** when you create a private channel, add the Tuteliq bot (or its role) to the channel, then run `/tuteliq monitor add #channel`. Otherwise, messages there aren't checked.
-- **Direct messages:** Discord doesn't let bots read direct messages between members, so conversations in DMs aren't checked. A member can still forward a worrying message to Tuteliq to check it privately (see [Check messages on your own account](#check-messages-on-your-own-account)).
+- **Direct messages:** Discord doesn't let bots read direct messages between members, or join calls in them, so conversations and calls in DMs aren't checked. A member can still forward a worrying message to Tuteliq to check it privately (see [Check messages on your own account](#check-messages-on-your-own-account)).
 
 Private threads are monitored as long as the Tuteliq role has the **Manage Threads** permission (see Quick start).
 
@@ -202,6 +220,28 @@ Children and parents can check a message privately, anywhere on Discord. Only th
 If the result is worrying, **Tell my parent** shares that one check with the connected Tuteliq account: its owner gets an email and the check appears in the dashboard.
 
 Parents: see [Discord for parents](/integrations/discord-parents) for setting this up with your child.
+
+## Voice channels (pilot)
+
+Tuteliq can listen in voice channels and alert your moderators to bullying, threats, grooming and self-harm said out loud. Voice monitoring is in a pilot and open to selected servers; [contact us](mailto:support@tuteliq.ai) to join.
+
+<Steps>
+  <Step title="Add a voice channel">
+    Run `/tuteliq voice add` and choose the voice channel.
+  </Step>
+  <Step title="Tell your members, then confirm">
+    Tuteliq explains what it does and asks you to confirm that members were told. Nothing is switched on until you confirm. You are responsible for telling members and for following the consent rules where they live: some places require everyone on a call to agree to it being transcribed.
+  </Step>
+  <Step title="Tuteliq joins when members do">
+    Tuteliq joins the channel while members are in it, and posts a notice in the channel's chat each time it joins. Alerts go to your alerts channel like any other.
+  </Step>
+</Steps>
+
+- **What is checked:** what members say is transcribed and checked every few seconds, with the same detection as messages. Alerts quote a short excerpt of what was said. Audio is never stored.
+- **Call harassment:** in servers with voice monitoring, Tuteliq also alerts when someone keeps joining voice channels to disrupt them, or keeps following the same person from channel to channel. This uses only who joins and leaves, not audio, and uses no credits.
+- **Acting on a voice alert:** **Disconnect** removes the speaker from the channel and **Timeout** mutes them. Give the Tuteliq role **Move Members** for Disconnect.
+- **One channel at a time:** Discord lets a bot be in one voice channel per server. If you add several, Tuteliq joins the busiest.
+- **Credits:** voice uses credits for each stretch of speech it checks; silence and noise are not charged. `/tuteliq voice limit` sets a daily cap (1,000 credits by default). When it is reached, Tuteliq leaves voice for the rest of the day (UTC) and tells your alerts channel.
 
 ## Leaving channels out
 
