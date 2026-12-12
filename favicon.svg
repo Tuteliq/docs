@@ -1,20 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Shield -->
-  <path d="M32 4C16 4 6 12 6 12L6 30C6 46 32 60 32 60C32 60 58 46 58 30L58 12C58 12 48 4 32 4Z"
-        fill="none" stroke="#1B2A3D" stroke-width="4"
-        stroke-linejoin="round" stroke-linecap="round"/>
-
-  <!-- Triangle connecting lines -->
-  <line x1="32" y1="20" x2="22" y2="38" stroke="#1B2A3D" stroke-width="2.5" stroke-linecap="round"/>
-  <line x1="32" y1="20" x2="42" y2="38" stroke="#1B2A3D" stroke-width="2.5" stroke-linecap="round"/>
-  <line x1="22" y1="38" x2="42" y2="38" stroke="#1B2A3D" stroke-width="2.5" stroke-linecap="round"/>
-
-  <!-- Bottom-left node (dark) -->
-  <circle cx="22" cy="38" r="4.5" fill="#1B2A3D"/>
-
-  <!-- Bottom-right node (dark) -->
-  <circle cx="42" cy="38" r="4.5" fill="#1B2A3D"/>
-
-  <!-- Top node (teal accent) -->
-  <circle cx="32" cy="20" r="4.5" fill="#2EC4A0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Tuteliq">
+  <rect width="64" height="64" rx="14" fill="#F7F9FC"/>
+  <g transform="translate(2.91 2.91) scale(0.5818)">
+    <path d="M 50 6 C 62 6.2 76 7.6 83.3 11.2 C 90 14.6 93.6 19 93.6 25.2 C 93.6 34 92 44 88.9 53.2 C 86.5 60.3 84 65.6 80.7 70.7 C 77.5 75.8 74 80.5 69.1 84.7 C 63.5 89.4 57 93 50 94 C 43 93 36.5 89.4 30.9 84.7 C 26 80.5 22.5 75.8 19.3 70.7 C 16 65.6 13.5 60.3 11.1 53.2 C 8 44 6.4 34 6.4 25.2 C 6.4 19 10 14.6 16.7 11.2 C 24 7.6 38 6.2 50 6 Z" fill="none" stroke="#1D1D33" stroke-width="6.5" stroke-linejoin="round"/>
+    <g stroke="#1D1D33" stroke-width="3"><line x1="38.4" y1="50.2" x2="46.3" y2="38.5"/><line x1="61.6" y1="50.2" x2="53.7" y2="38.5"/><line x1="43.5" y1="59" x2="56.5" y2="59"/></g>
+    <circle cx="50" cy="29.3" r="8.4" fill="#19B79A"/><circle cx="34" cy="58" r="8" fill="#1D1D33"/><circle cx="66" cy="58" r="8" fill="#1D1D33"/>
+  </g>
 </svg>
