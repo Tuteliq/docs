@@ -7,9 +7,9 @@
     "indexHiddenPages": false
   },
   "colors": {
-    "primary": "#2DD4BF",
-    "light": "#5EEAD4",
-    "dark": "#14B8A6"
+    "primary": "#19B79A",
+    "light": "#7FE6D3",
+    "dark": "#1D1D33"
   },
   "favicon": "/favicon.svg",
   "icons": {
@@ -546,5 +546,20 @@
       "source": "/sdks/mcp",
       "destination": "/mcp-server"
     }
-  ]
+  ],
+  "fonts": {
+    "heading": {
+      "family": "Poppins",
+      "weight": 700
+    },
+    "body": {
+      "family": "Inter"
+    }
+  },
+  "background": {
+    "color": {
+      "light": "#F7F9FC",
+      "dark": "#14141F"
+    }
+  }
 }
