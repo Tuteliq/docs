@@ -175,6 +175,19 @@ async function callTuteliq(path: string, body: unknown, attempt = 0): Promise<an
 
 Limits are per API key per minute and depend on your plan; usage is measured in detection credits. Every response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`, and a `429` carries `Retry-After`. Current figures: [Rate limits](/api-reference/introduction#rate-limits) and [Pricing and credits](/credits).
 
+## Status and uptime monitoring
+
+Point external monitors at these public endpoints, which need no API key:
+
+| URL | Use it for |
+|---|---|
+| `https://api.tuteliq.ai/status/ping` | Baseline uptime check: `200` while the service is up |
+| `https://api.tuteliq.ai/status/ping/components` | The list of components that can be checked one by one |
+| `https://api.tuteliq.ai/status` | Aggregated status with uptime history |
+| `https://api.tuteliq.ai/status/page` | An embeddable status page |
+
+When a dependency is degraded, an error response names it in `degraded_components`, using the same names.
+
 ## MCP server for AI assistants
 
 Tuteliq runs a hosted Model Context Protocol server at `https://api.tuteliq.ai/mcp`. Add it as a custom connector in any MCP client and sign in through the browser. See [MCP server](/mcp-server).
