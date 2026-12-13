@@ -60,10 +60,11 @@ You choose how much of it to use:
 
 ### Support lane
 
-Results returned as [`supportive_outreach`](/api-reference/introduction#supportive-outreach) are disclosures from people asking for help. They are recorded in full but kept out of the moderation queue, so they neither count against the person asking nor bury the cases that need a moderator. Your team can still open and handle them.
+Results returned as [`supportive_outreach`](/api-reference/introduction#supportive-outreach) are disclosures from people asking for help. They are recorded in full but kept out of the moderation queue, so they do not appear in the queue or its counts, and do not bury the cases that need a moderator. Your team can still open and handle them.
 
 - `GET /api/v1/incidents` takes `lane`: `moderation` (the default) leaves support cases out, `support` lists only them, `all` lists both. A support case carries `lane: "support"`.
 - `GET /api/v1/incidents/overview` reports `support_lane_count` beside the moderation totals when there are support cases in the window. Trends count the moderation queue only.
+- A webhook for a support case carries `lane: "support"` and the action the detector gave, not `supportive_outreach`.
 
 ### MCP tools for moderation
 
