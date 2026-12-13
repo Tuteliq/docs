@@ -123,6 +123,18 @@ Map each action to a tier, and take nothing below `flag_for_review` as grounds t
 | `block` | Withhold or limit the content pending review. This is the tier for automated action. |
 | `immediate_intervention` | Crisis path: preserve evidence and follow your reporting procedure. |
 
+#### Supportive outreach
+
+Opt in per request. When a person tells of a harm happening now, to themselves or to someone they know, and asks for help, they need support, not enforcement. Set `options.supportive_outreach: true` and such a result comes back as `recommended_action: supportive_outreach` instead of `flag_for_review` (for distress signals, instead of the `monitor` check-in the detector suggested), so you can route it to a support flow rather than a moderation queue.
+
+- **Off by default.** Without the option nothing changes: the action is `flag_for_review` as before (for distress signals, the suggested `monitor` check-in).
+- **Never lowers anything urgent.** `block` and `immediate_intervention` are returned exactly as they are.
+- **Only the action changes.** Severity, risk score and categories stay on the result, so the seriousness of what was described is still there.
+- **Never applied to the writer's own behaviour.** A message that does the harm itself is handled as it always was.
+- **Covered:** bullying, social engineering, romance scam, mule recruitment, coercive control, vulnerability exploitation, radicalisation, gambling harm and distress signals, and the same results inside `/api/v1/analyse/multi`. Grooming results are not renamed.
+
+The case is still recorded as an incident with every field. It leaves the default moderation queue and appears in the [support lane](/moderation-platform#support-lane).
+
 `monitor` is common on ordinary conversations, especially on the fraud and coercive control
 routes, so an integration that acts on anything other than `none` acts on many harmless
 conversations.
