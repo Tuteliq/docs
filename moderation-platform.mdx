@@ -58,6 +58,13 @@ You choose how much of it to use:
 | `POST /api/v1/incidents/{incident_id}/review` | Record a moderator's decision |
 | `POST /api/v1/incidents/batch-review` | Record the same decision across many incidents, each with its own receipt |
 
+### Support lane
+
+Results returned as [`supportive_outreach`](/api-reference/introduction#supportive-outreach) are disclosures from people asking for help. They are recorded in full but kept out of the moderation queue, so they neither count against the person asking nor bury the cases that need a moderator. Your team can still open and handle them.
+
+- `GET /api/v1/incidents` takes `lane`: `moderation` (the default) leaves support cases out, `support` lists only them, `all` lists both. A support case carries `lane: "support"`.
+- `GET /api/v1/incidents/overview` reports `support_lane_count` beside the moderation totals when there are support cases in the window. Trends count the moderation queue only.
+
 ### MCP tools for moderation
 
 `moderation_queue`, `list_incidents`, `get_incident`, `review_incident`, `batch_review_incidents`, `get_incidents_overview` and `get_incident_trends`. See [Moderation Workflows with an AI Agent](/mcp-server/moderation) for how an agent works a queue and what it is allowed to decide.
