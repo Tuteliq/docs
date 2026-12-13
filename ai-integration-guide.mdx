@@ -1,0 +1,319 @@
+---
+title: "AI Integration Guide: Add Tuteliq Child Safety Models to Your App"
+sidebarTitle: AI Integration Guide
+icon: wand-magic-sparkles
+description: "One page an AI coding assistant can read to add Tuteliq's proprietary child safety models to an app: grooming, bullying, self-harm and fraud detection, and age verification."
+keywords: [AI integration guide, child safety AI, proprietary child safety models, online child protection, grooming detection, bullying detection, self-harm detection, fraud detection, age verification, content moderation, AI coding assistant, vibe coding, Lovable, Cursor, MCP, llms.txt, trust and safety]
+---
+
+Paste the link to this page, or its plain-text version at `https://docs.tuteliq.ai/ai-integration-guide.md`, into your AI builder's knowledge or context panel (Lovable, Bolt, Cursor, Replit Agent, Continue and similar). An agent that reads it can connect an app to Tuteliq's child safety, fraud and verification models without further hand-holding.
+
+## What Tuteliq detects
+
+Tuteliq is a child-safety deep tech company. Its proprietary models, developed with criminologists and child-protection specialists, detect grooming, bullying, self-harm, fraud and more. Products reach them over HTTPS or through a licensed deployment, with an optional moderation platform that never stores raw content. Detection is behavioural: the models read intent and context across a conversation, not keywords alone. This page covers the hosted connection.
+
+| Area | What it covers |
+|---|---|
+| **Online child safety** | grooming, bullying, self-harm and suicide risk, distress, sextortion, radicalisation, coercive control, technology-facilitated gender-based violence, vulnerability exploitation, gambling harm |
+| **Fraud** | social engineering, app fraud, romance scams, money mule recruitment |
+| **Media** | image, video, voice and document safety analysis |
+| **Synthetic content** | AI-generated text, images, audio and video |
+| **Age and identity verification** | document, selfie and liveness checks in a hosted session |
+| **Crisis support** | country-specific helplines attached to high and critical results |
+
+## Rules an integrating agent must follow
+
+1. **Never call Tuteliq from a browser.** API keys grant billable access. Call the API only from server-side code: an API route, an edge function or your backend.
+2. **Keep the API key in a secrets store.** Never put it in source code, a committed env file, or any client-side variable such as `VITE_*` or `NEXT_PUBLIC_*`.
+3. **Base URL:** `https://api.tuteliq.ai`. Every endpoint starts with `/api/v1`.
+4. **Authenticate every request** with `Authorization: Bearer <YOUR_API_KEY>` (preferred) or `x-api-key: <YOUR_API_KEY>`.
+5. **Detect before you save.** Make the moderation result an input to the database write, not a side effect after the content is already visible.
+6. **Send `context` whenever you know it:** at least `platform`, and ideally the age (`age_group`, or `child_age` on grooming), `language` and `country`. Better context means fewer false positives and correctly localised crisis support.
+7. **Branch on `recommended_action`**, a stable enum: `none`, `monitor`, `flag_for_review`, `block`, `immediate_intervention`.
+8. **Honour `retryable` and `Retry-After`** on every error. Never retry an error marked not retryable.
+9. **Match errors on `code`, never on `message`.** Messages may be reworded; codes are stable.
+10. **Data residency is EU by default**, with a US region available on request (see [Trust](/trust)). If your compliance posture needs end-to-end EU residency, do not pre-process content through services outside the EU.
+
+## Your first API call
+
+```bash
+curl -X POST https://api.tuteliq.ai/api/v1/safety/bullying \
+  -H "Authorization: Bearer $TUTELIQ_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "nobody in this class wants you here, just leave",
+    "context": { "age_group": "13-15", "platform": "school-chat", "country": "GB" },
+    "external_id": "msg_123"
+  }'
+```
+
+The response carries the verdict and the fields to branch on (abridged):
+
+```json
+{
+  "is_bullying": true,
+  "severity": "medium",
+  "risk_score": 0.62,
+  "recommended_action": "flag_for_review",
+  "bullying_type": ["exclusion"],
+  "rationale": "A direct exclusion message aimed at the recipient.",
+  "external_id": "msg_123"
+}
+```
+
+For pipelines that only branch on the verdict, pass `options: { "verdict_only": true }` for a smaller, faster response. See [Fast mode](/fast-mode).
+
+## Endpoint reference
+
+All endpoints take and return JSON. Full schemas are in the [API reference](/api-reference/introduction).
+
+### Text safety detection
+
+`POST /api/v1/safety/{detector}` with `text` (up to 10,000 characters) and an optional `context`.
+
+| Detector | Use it for |
+|---|---|
+| `bullying` | chat, DMs and comments |
+| `grooming` | predatory behaviour across a conversation (send `messages`, see below) |
+| `unsafe` | self-harm, suicide, eating disorders, hate and sexual content |
+| `distress-signals` | emotional distress and crisis signals |
+| `radicalisation` | extremist recruitment and ideology promotion |
+| `coercive-control` | intimate-partner control patterns |
+| `tfgbv` | technology-facilitated gender-based violence |
+| `vulnerability-exploitation` | exploitation of vulnerable users |
+| `gambling-harm` | loss chasing and escalation |
+
+### Grooming detection takes a conversation
+
+```json
+{
+  "messages": [
+    { "sender_role": "adult", "text": "you seem really mature for your age" },
+    { "sender_role": "child", "text": "thanks lol" },
+    { "sender_role": "adult", "text": "dont tell your parents we talk ok" }
+  ],
+  "context": { "child_age": 11, "platform": "game-chat" }
+}
+```
+
+Grooming takes the child's age as a number in `context.child_age`; the other detectors take `context.age_group`. `grooming_risk` is one of `none`, `low`, `medium`, `high` or `critical`, and `flags` lists the tactics found from a closed vocabulary. See [Grooming detection](/grooming-detection).
+
+### Fraud detection
+
+`POST /api/v1/fraud/{detector}` with the same body as text safety: `social-engineering`, `app-fraud`, `romance-scam`, `mule-recruitment`.
+
+### Several detectors in one call
+
+`POST /api/v1/analyse/multi` runs up to 10 detectors on one text in parallel and returns each result plus a `summary` with the overall `recommended_action`.
+
+```json
+{
+  "text": "string",
+  "endpoints": ["bullying", "grooming", "unsafe", "social-engineering"],
+  "context": { "platform": "my-app", "language": "en" }
+}
+```
+
+### Images, video, voice and documents
+
+`POST /api/v1/safety/image`, `/safety/video`, `/safety/voice` and `/safety/document`. Synthetic content: `POST /api/v1/safety/synthetic-content` and its `/image`, `/audio` and `/video` variants. See [Video analysis](/video-analysis) and [Document analysis](/document-analysis).
+
+### Real-time voice streaming
+
+`wss://api.tuteliq.ai/api/v1/safety/voice/stream`. Authenticate with the `Authorization` header; a browser passes the key as a WebSocket subprotocol. A key in the URL is refused. See [Voice streaming](/voice-streaming).
+
+### Age and identity verification
+
+Use the hosted session for any consumer product: `POST /api/v1/verify/session` returns a short-lived URL to send the user to, and you receive the result when the session completes. Server-to-server checks use `POST /api/v1/verify/age/submit` and `POST /api/v1/verify/identity/submit`. See [Verification](/verification).
+
+### Guidance and analysis
+
+`POST /api/v1/guidance/action-plan` returns age-appropriate next steps; `POST /api/v1/analysis/emotions` returns an emotion profile of a conversation.
+
+## Error handling and retries
+
+Every 4xx and 5xx response carries an `error` object. This is a real response to a request without an API key:
+
+```json
+{
+  "error": {
+    "code": "AUTH_1001",
+    "message": "API key is required. Include it as a Bearer token in the Authorization header or in the x-api-key header.",
+    "request_id": "req_...",
+    "help": {
+      "example": "Authorization: Bearer your_api_key",
+      "docsUrl": "https://tuteliq.ai/docs/authentication"
+    }
+  }
+}
+```
+
+Match on `code`. An error that can be retried says so with `retryable: true`, `retry_after_ms` and a `Retry-After` header. Quote `request_id` in support tickets. Every code is listed in [Error handling](/error-handling).
+
+```ts
+async function callTuteliq(path: string, body: unknown, attempt = 0): Promise<any> {
+  const res = await fetch(`https://api.tuteliq.ai${path}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.TUTELIQ_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  if (res.ok) return res.json();
+
+  const { error } = await res.json();
+  if (!error?.retryable || attempt >= 3) throw new Error(error?.code ?? `HTTP_${res.status}`);
+
+  const header = Number(res.headers.get("retry-after"));
+  const waitMs = Number.isFinite(header) && header > 0 ? header * 1000 : (error.retry_after_ms ?? 1000);
+  await new Promise((r) => setTimeout(r, waitMs * 2 ** attempt));
+  return callTuteliq(path, body, attempt + 1);
+}
+```
+
+## Rate limits and credits
+
+Limits are per API key per minute and depend on your plan; usage is measured in detection credits. Every response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`, and a `429` carries `Retry-After`. Current figures: [Rate limits](/api-reference/introduction#rate-limits) and [Pricing and credits](/credits).
+
+## Status and uptime monitoring
+
+Point external monitors at these public endpoints, which need no API key:
+
+| URL | Use it for |
+|---|---|
+| `https://api.tuteliq.ai/status/ping` | Baseline uptime check: `200` while the service is up |
+| `https://api.tuteliq.ai/status/ping/components` | The list of components that can be checked one by one |
+| `https://api.tuteliq.ai/status` | Aggregated status with uptime history |
+| `https://api.tuteliq.ai/status/page` | An embeddable status page |
+
+When a dependency is degraded, an error response names it in `degraded_components`, using the same names.
+
+## MCP server for AI assistants
+
+Tuteliq runs a hosted Model Context Protocol server at `https://api.tuteliq.ai/mcp`. Add it as a custom connector in any MCP client and sign in through the browser. See [MCP server](/mcp-server).
+
+## Server-side examples
+
+### Node.js route handler
+
+```ts
+const result = await callTuteliq("/api/v1/safety/bullying", {
+  text: message.body,
+  context: { platform: "my-app", age_group: user.ageGroup, country: user.country },
+  external_id: message.id,
+});
+
+switch (result.recommended_action) {
+  case "immediate_intervention":
+  case "block":
+    return blockAndAlert(message, result);
+  case "flag_for_review":
+    return saveAndQueueForReview(message, result);
+  default:
+    return saveMessage(message);
+}
+```
+
+### Python
+
+```python
+import os, requests
+
+resp = requests.post(
+    "https://api.tuteliq.ai/api/v1/safety/bullying",
+    headers={"Authorization": f"Bearer {os.environ['TUTELIQ_API_KEY']}"},
+    json={
+        "text": message.body,
+        "context": {"platform": "my-app", "country": user.country},
+        "external_id": message.id,
+    },
+    timeout=30,
+)
+resp.raise_for_status()
+result = resp.json()
+```
+
+### Supabase Edge Function
+
+```ts
+// supabase/functions/tuteliq-moderate/index.ts
+Deno.serve(async (req) => {
+  const { text, external_id, context } = await req.json();
+  const res = await fetch("https://api.tuteliq.ai/api/v1/safety/bullying", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${Deno.env.get("TUTELIQ_API_KEY")}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ text, external_id, context }),
+  });
+  return new Response(await res.text(), {
+    status: res.status,
+    headers: { "Content-Type": "application/json" },
+  });
+});
+```
+
+Store the key with `supabase secrets set TUTELIQ_API_KEY=...`. Official SDKs exist for [Node.js](/sdks/node), [Python](/sdks/python) and other platforms.
+
+## Best practices for a moderation pipeline
+
+1. **Pick the detectors that match your product** and call `/api/v1/analyse/multi` with them, then act on `summary.recommended_action`.
+2. **Gate the write:** detect in the same request handler that saves the content. Do not moderate content other users have already seen in a fire-and-forget worker.
+3. **Send `external_id`** equal to your row's primary key, so results map back to your data.
+4. **Send a fixed `context.platform`** for your product, so results and analytics are consistent.
+5. **Show the `support` resources** to the user when present. They are localised to `context.country`.
+6. **Treat enums as machine-readable** (`recommended_action`, `severity`, `bullying_type`, `flags`). `rationale` is for people and may be reworded.
+
+## Privacy, compliance and data residency
+
+- **Data residency:** EU by default; a US region is available on request. See [Trust](/trust).
+- Tuteliq never persists the raw content you send. Text, images, audio, video and documents are discarded once analysis completes. Two records can exist, and neither holds content: a cached verdict keyed by a one-way hash of the input, for up to one hour (skip it with `bypass_cache: true`, see [Caching](/caching)), and an optional incident report (turn it off with `incident_moderation_enabled: false`).
+- Data export, deletion and consent are served by `/api/v1/account/*`. See [GDPR](/gdpr), [Trust](/trust) and [Security](/security).
+- Contacts: `dpo@tuteliq.ai` (data protection), `privacy@tuteliq.ai` (privacy), `security@tuteliq.ai` (security disclosures).
+
+## Common integration mistakes
+
+| Mistake | Fix |
+|---|---|
+| API key in a `VITE_*` or `NEXT_PUBLIC_*` variable | Move it to a server-side secret and call through a thin proxy |
+| Retrying every error immediately | Honour `retryable` and `Retry-After`, back off exponentially |
+| Matching on `error.message` | Match on `error.code` |
+| Sending one `text` field to grooming | Send the conversation as `messages` |
+| Blocking on `severity` alone | Branch on `recommended_action` |
+| Leaving out `context.country` | The `support` resources cannot be localised to the user's country; the verdict is unaffected |
+| Putting the API key in a WebSocket URL | Use the header, or the subprotocol in a browser |
+
+## Prompt for AI app builders
+
+Paste this into Lovable, Bolt, Cursor or any AI builder:
+
+> Connect my app to Tuteliq's child safety models, following https://docs.tuteliq.ai/ai-integration-guide.md. Call Tuteliq only server-side, through an edge function or API route, and store `TUTELIQ_API_KEY` as a server-side secret. Before saving any user message, call `POST https://api.tuteliq.ai/api/v1/analyse/multi` with `endpoints: ["bullying", "grooming", "unsafe", "social-engineering"]`, the message text, and `context: { platform, country, language }`. Block when `summary.recommended_action` is `block` or `immediate_intervention`, save and queue for review on `flag_for_review`, and save otherwise. Show `support` resources to the user when present. Match errors on `error.code`, honour `Retry-After`, and never expose the API key to the browser.
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="Can an AI coding assistant integrate Tuteliq on its own?">
+    Yes. Give it this page or its plain-text version at `https://docs.tuteliq.ai/ai-integration-guide.md`. Agents that read `llms.txt` can also start from [AI agents](/ai-agents).
+  </Accordion>
+  <Accordion title="Can I call Tuteliq directly from my frontend?">
+    No. The API key grants billable access, so every call goes through your server, an edge function or an API route.
+  </Accordion>
+  <Accordion title="Which detectors should a chat app start with?">
+    `bullying`, `grooming`, `unsafe` and `social-engineering` through `/api/v1/analyse/multi` cover most chat products. Add others as your product needs them.
+  </Accordion>
+  <Accordion title="Does Tuteliq keep the messages I send?">
+    No. Raw content is discarded once analysis completes. What can remain holds no content: a cached verdict keyed by a one-way hash of the input for up to one hour, and an optional incident report. See [Caching](/caching) and [Trust](/trust).
+  </Accordion>
+  <Accordion title="Which languages are supported?">
+    See [Languages](/languages). Send `context.language`, or leave it out and the language is detected.
+  </Accordion>
+</AccordionGroup>
+
+## Links
+
+- [Quickstart](/quickstart) and [API reference](/api-reference/introduction)
+- [Get an API key](https://tuteliq.ai/dashboard)
+- [Status](https://tuteliq.ai/status) and [pricing](https://tuteliq.ai/pricing)
+- Support: `support@tuteliq.ai`
