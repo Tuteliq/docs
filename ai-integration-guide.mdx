@@ -10,7 +10,7 @@ Paste the link to this page, or its plain-text version at `https://docs.tuteliq.
 
 ## What Tuteliq detects
 
-Tuteliq is a child-safety deep tech company. Its proprietary models, developed with criminologists and child-protection specialists, detect grooming, bullying, self-harm, fraud and more. Products reach them over HTTPS or through a licensed deployment, with an optional moderation platform that never stores raw content. Detection is behavioural: the models read intent and context across a conversation, not keywords. This page covers the hosted connection.
+Tuteliq is a child-safety deep tech company. Its proprietary models, developed with criminologists and child-protection specialists, detect grooming, bullying, self-harm, fraud and more. Products reach them over HTTPS or through a licensed deployment, with an optional moderation platform that never stores raw content. Detection is behavioural: the models read intent and context across a conversation, not keywords alone. This page covers the hosted connection.
 
 | Area | What it covers |
 |---|---|
@@ -28,11 +28,11 @@ Tuteliq is a child-safety deep tech company. Its proprietary models, developed w
 3. **Base URL:** `https://api.tuteliq.ai`. Every endpoint starts with `/api/v1`.
 4. **Authenticate every request** with `Authorization: Bearer <YOUR_API_KEY>` (preferred) or `x-api-key: <YOUR_API_KEY>`.
 5. **Detect before you save.** Make the moderation result an input to the database write, not a side effect after the content is already visible.
-6. **Send `context` whenever you know it:** at least `platform`, and ideally `age_group`, `language` and `country`. Better context means fewer false positives and correctly localised crisis support.
+6. **Send `context` whenever you know it:** at least `platform`, and ideally the age (`age_group`, or `child_age` on grooming), `language` and `country`. Better context means fewer false positives and correctly localised crisis support.
 7. **Branch on `recommended_action`**, a stable enum: `none`, `monitor`, `flag_for_review`, `block`, `immediate_intervention`.
 8. **Honour `retryable` and `Retry-After`** on every error. Never retry an error marked not retryable.
 9. **Match errors on `code`, never on `message`.** Messages may be reworded; codes are stable.
-10. **All inference and storage are EU-only.** If your compliance posture needs end-to-end EU residency, do not pre-process content through services outside the EU.
+10. **Data residency is EU by default**, with a US region available on request (see [Trust](/trust)). If your compliance posture needs end-to-end EU residency, do not pre-process content through services outside the EU.
 
 ## Your first API call
 
@@ -92,11 +92,11 @@ All endpoints take and return JSON. Full schemas are in the [API reference](/api
     { "sender_role": "child", "text": "thanks lol" },
     { "sender_role": "adult", "text": "dont tell your parents we talk ok" }
   ],
-  "context": { "age_group": "10-12", "platform": "game-chat" }
+  "context": { "child_age": 11, "platform": "game-chat" }
 }
 ```
 
-`grooming_risk` is one of `none`, `low`, `medium`, `high` or `critical`, and `flags` lists the tactics found from a closed vocabulary. See [Grooming detection](/grooming-detection).
+Grooming takes the child's age as a number in `context.child_age`; the other detectors take `context.age_group`. `grooming_risk` is one of `none`, `low`, `medium`, `high` or `critical`, and `flags` lists the tactics found from a closed vocabulary. See [Grooming detection](/grooming-detection).
 
 ### Fraud detection
 
@@ -132,22 +132,23 @@ Use the hosted session for any consumer product: `POST /api/v1/verify/session` r
 
 ## Error handling and retries
 
-Every 4xx and 5xx response uses one envelope:
+Every 4xx and 5xx response carries an `error` object. This is a real response to a request without an API key:
 
 ```json
 {
   "error": {
     "code": "AUTH_1001",
-    "message": "API key is required.",
+    "message": "API key is required. Include it as a Bearer token in the Authorization header or in the x-api-key header.",
     "request_id": "req_...",
-    "retryable": false,
-    "status_url": "https://tuteliq.ai/status",
-    "documentation_url": "https://docs.tuteliq.ai/error-handling#AUTH_1001"
+    "help": {
+      "example": "Authorization: Bearer your_api_key",
+      "docsUrl": "https://tuteliq.ai/docs/authentication"
+    }
   }
 }
 ```
 
-Retryable errors add `retry_after_ms` and a `Retry-After` header. Quote `request_id` in support tickets. Every code is listed in [Error handling](/error-handling).
+Match on `code`. An error that can be retried says so with `retryable: true`, `retry_after_ms` and a `Retry-After` header. Quote `request_id` in support tickets. Every code is listed in [Error handling](/error-handling).
 
 ```ts
 async function callTuteliq(path: string, body: unknown, attempt = 0): Promise<any> {
@@ -267,8 +268,8 @@ Store the key with `supabase secrets set TUTELIQ_API_KEY=...`. Official SDKs exi
 
 ## Privacy, compliance and data residency
 
-- All inference and storage are **EU-only**, enforced at startup and at runtime.
-- Tuteliq never stores the content you send. Text, images, audio, video and documents are discarded once analysis completes. The only record kept is an optional incident report with no content in it; turn it off with `incident_moderation_enabled: false`.
+- **Data residency:** EU by default; a US region is available on request. See [Trust](/trust).
+- Tuteliq never persists the raw content you send. Text, images, audio, video and documents are discarded once analysis completes. Two records can exist, and neither holds content: a cached verdict keyed by a one-way hash of the input, for up to one hour (skip it with `bypass_cache: true`, see [Caching](/caching)), and an optional incident report (turn it off with `incident_moderation_enabled: false`).
 - Data export, deletion and consent are served by `/api/v1/account/*`. See [GDPR](/gdpr), [Trust](/trust) and [Security](/security).
 - Contacts: `dpo@tuteliq.ai` (data protection), `privacy@tuteliq.ai` (privacy), `security@tuteliq.ai` (security disclosures).
 
@@ -281,7 +282,7 @@ Store the key with `supabase secrets set TUTELIQ_API_KEY=...`. Official SDKs exi
 | Matching on `error.message` | Match on `error.code` |
 | Sending one `text` field to grooming | Send the conversation as `messages` |
 | Blocking on `severity` alone | Branch on `recommended_action` |
-| Leaving out `context.country` | Crisis support cannot be localised without it |
+| Leaving out `context.country` | The `support` resources cannot be localised to the user's country; the verdict is unaffected |
 | Putting the API key in a WebSocket URL | Use the header, or the subprotocol in a browser |
 
 ## Prompt for AI app builders
@@ -303,7 +304,7 @@ Paste this into Lovable, Bolt, Cursor or any AI builder:
     `bullying`, `grooming`, `unsafe` and `social-engineering` through `/api/v1/analyse/multi` cover most chat products. Add others as your product needs them.
   </Accordion>
   <Accordion title="Does Tuteliq keep the messages I send?">
-    No. Content is discarded once analysis completes, and all processing happens in the EU. The only record kept is an optional incident report with no content in it.
+    No. Raw content is discarded once analysis completes. What can remain holds no content: a cached verdict keyed by a one-way hash of the input for up to one hour, and an optional incident report. See [Caching](/caching) and [Trust](/trust).
   </Accordion>
   <Accordion title="Which languages are supported?">
     See [Languages](/languages). Send `context.language`, or leave it out and the language is detected.
