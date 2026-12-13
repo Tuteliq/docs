@@ -21,6 +21,24 @@ endpoint). They are left as published rather than renumbered, so anything that
 already cites them still resolves.
 </Info>
 
+## 13 December 2026
+
+### Added: link assessment
+
+`POST /api/v1/safety/url` assesses a link shared in a chat without opening it. A website is checked against
+published category lists (adult, gambling, dating, phishing, short links and sexual health and education), and
+a YouTube video by the platform's own flags (age-restricted, made for kids, category). The result is read with
+the declared age group: a link to an adult site sent to a child goes to a person, and an unknown age is not
+treated as a child. `verification` says how much was checked, so a link that could not be looked up is never
+reported as clean. A checked link costs 1 credit and an `unverified` one is free. Nothing is fetched or stored,
+and only a host, or a video identifier, is looked up. See [Link Assessment](/link-assessment).
+
+### Added: `SVC_4009`, the video platform's daily allowance
+
+When the video platform's daily allowance for lookups is used up, a video link is answered with a `503`, the
+error code `SVC_4009` and a `Retry-After` header with the time it resets (midnight Pacific Time). Website links are
+not affected, and nothing is charged.
+
 ## 7 December 2026
 
 ### Fixed: voice streaming raises alerts as the REST endpoints do

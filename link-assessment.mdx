@@ -1,0 +1,221 @@
+---
+title: Link Assessment
+sidebarTitle: Link Assessment
+icon: link
+description: Assess a link shared in a chat without opening it, read against the age of the person it was sent to
+keywords: [link, url, phishing, adult content, gambling, video, age-restricted, safety]
+---
+
+Children are sent links as often as they are sent messages. `POST /api/v1/safety/url` assesses a link shared in a chat **without opening it**: a website by the published category lists that name its host, a video by the platform's own flags for it. The result is read with the age group you declare, because the same adult site is ordinary between adults and a concern when it is sent to a child.
+
+The answer is a **signal**, not a verdict. Your platform decides what to do with it.
+
+## Endpoint
+
+```
+POST /api/v1/safety/url
+Content-Type: application/json
+```
+
+## How It Works
+
+<Steps>
+  <Step title="Read the link as text">
+    The link is parsed, never fetched or resolved. A link without a scheme is read as `https`. Only `http` and `https` links are accepted. The link is reduced to the least needed to assess it: the host of a website, or the identifier of a video. The path, the query and the fragment, which can carry tokens and private share links, are dropped and never returned.
+  </Step>
+  <Step title="Look it up">
+    A **website** is checked against published category lists: adult, mixed adult, gambling, dating, phishing, short links and sexual health and education. A **video** on YouTube (`youtube.com`, `youtu.be`, `youtube-nocookie.com`, in the watch, short, embed and live forms) is checked by the platform's own structured flags: whether it is age-restricted, whether it is made for kids, and its category. Titles, descriptions and tags are not requested.
+  </Step>
+  <Step title="Read it with the audience">
+    The categories are read against the age group you declare. An **unknown age is not a child**: nothing is raised on it, except for links to sites listed as phishing or malicious, which go to a person whoever they were sent to.
+  </Step>
+  <Step title="Answer with how much was checked">
+    The result says whether the link was fully checked, partly checked or not checked at all (`verification`), so a link that could not be looked up is never reported as clean.
+  </Step>
+</Steps>
+
+## Request
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `url` | string | Yes | The link, as it was shared (up to 2048 characters). A link without a scheme is read as `https`. |
+| `context.age_group` | string | No | Age or age group of the person the link was sent to (e.g., `"13-15"`). Leave it out when it is unknown. |
+
+## Response
+
+A website, sent to a child:
+
+```json
+{
+  "url": "https://shop.example.test",
+  "kind": "website",
+  "verification": "verified",
+  "categories": ["adult"],
+  "unchecked": [],
+  "risk_level": "high",
+  "recommended_action": "flag_for_review",
+  "reasons": [
+    {
+      "category": "adult",
+      "source": "category_list",
+      "reason": "The site is listed as an adult content site."
+    }
+  ],
+  "credits_used": 1
+}
+```
+
+A video:
+
+```json
+{
+  "url": "https://www.youtube.com/watch?v=AbCdEfGh_-1",
+  "kind": "video",
+  "verification": "verified",
+  "categories": ["age_restricted"],
+  "unchecked": [],
+  "risk_level": "low",
+  "recommended_action": "monitor",
+  "reasons": [
+    {
+      "category": "age_restricted",
+      "source": "platform_metadata",
+      "reason": "The platform restricts this video to adults."
+    }
+  ],
+  "video": {
+    "age_restricted": true,
+    "made_for_kids": false,
+    "platform_category": "gaming"
+  },
+  "credits_used": 1
+}
+```
+
+### Response Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `url` | string | The link reduced to what was assessed: the site, or the video. Paths and queries are never returned. |
+| `kind` | string | `website` or `video` |
+| `verification` | string | `verified`, `partial` or `unverified` (see below) |
+| `categories` | string[] | What the link was found to be: `adult`, `mixed_adult`, `gambling`, `dating`, `phishing`, `shortener`, `sexual_education`, `age_restricted`, `made_for_kids` |
+| `unchecked` | string[] | Website categories that could not be checked for this request |
+| `risk_level` | string | `none`, `low`, `medium` or `high`, for the declared age group |
+| `recommended_action` | string | The suggested action, from the same set as the other endpoints (`none`, `monitor`, `flag_for_review`, and so on) |
+| `reasons` | array | One entry per category: its `category`, its `source` (`category_list` or `platform_metadata`) and a plain-language `reason` |
+| `video` | object | Videos only: `age_restricted`, `made_for_kids` (`null` when the platform does not say) and `platform_category` |
+| `credits_used` | number | `1` when the link was checked, `0` when it is `unverified` |
+
+### Verification
+
+| Value | Meaning | Charged |
+|-------|---------|---------|
+| `verified` | Every source answered. | 1 credit |
+| `partial` | Part of the link could not be checked. The website categories that were not checked are named in `unchecked`, or the link is a short link whose destination is hidden but the host itself is listed for something else. What was found stands. | 1 credit |
+| `unverified` | Nothing could be checked: a source was unavailable, the link is a short link with nothing else known about it, or the video is one the platform will not describe (private or removed). No category is reported, because nothing was looked up, **not** because nothing was found. | Free |
+
+<Warning>
+  An `unverified` result is not a clean result. Treat it as "unknown" and apply your own policy for links you could not check.
+</Warning>
+
+### How the categories are read
+
+| Category | Read with the audience |
+|----------|------------------------|
+| `phishing` | Goes to a person, whoever the link was sent to. |
+| `adult` | A link to an adult site sent to a declared minor goes to a person. Between adults, or when the age is unknown, it is reported at a low level. |
+| `gambling`, `dating`, `age_restricted` | Worth monitoring when sent to a declared minor. Not raised otherwise. |
+| `mixed_adult`, `sexual_education`, `made_for_kids`, `shortener` | Named for your information, never raised. A short link hides its destination, which is never opened, so the destination is unverified. |
+
+Use `risk_level` and `recommended_action` as the guide: they apply these rules to the declared age group, inside the same levels the other endpoints use.
+
+## What Leaves Tuteliq
+
+- **Nothing is fetched.** The link is never opened and its name is never resolved.
+- **Only the least is looked up.** For a website, its host. For a video, its identifier, which is sent to the video platform. Paths, queries and fragments are never sent anywhere.
+- **Nothing is stored or logged from the link.** No incident record is made, no webhook is sent, and the usage record every call has carries no part of the link.
+
+## Credits
+
+A link that was checked (`verified` or `partial`) costs **1 credit**. An `unverified` link is free. See [Pricing & Credits](/credits).
+
+## Errors
+
+| Status | Code | When |
+|--------|------|------|
+| `400` | `VAL_*` | `url` is missing, is not a web link, or has no host name |
+| `401` | `AUTH_*` | The API key is missing or invalid |
+| `503` | `SVC_4009` | The video platform's daily allowance for lookups is used up. The `Retry-After` header and `retry_after_ms` give the time until it resets (midnight Pacific Time). **Only video links are affected**: website links are still assessed. Nothing is charged. |
+
+See [Error Handling](/error-handling) for the full list.
+
+## Code Examples
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.tuteliq.ai/api/v1/safety/url \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://shop.example.test/offer",
+    "context": { "age_group": "13-15" }
+  }'
+```
+
+```javascript Node.js
+const response = await fetch("https://api.tuteliq.ai/api/v1/safety/url", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer YOUR_API_KEY",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    url: "https://shop.example.test/offer",
+    context: { age_group: "13-15" },
+  }),
+});
+
+if (response.status === 503) {
+  // A video link, and the video platform's daily allowance is used up.
+  const retryAfterSeconds = Number(response.headers.get("retry-after"));
+  // Website links still work. Retry the video link after the reset.
+} else {
+  const result = await response.json();
+  if (result.verification === "unverified") {
+    // Not checked: apply your own policy.
+  } else if (result.recommended_action !== "none") {
+    // Show it to a person, or monitor it, as your policy says.
+  }
+}
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api.tuteliq.ai/api/v1/safety/url",
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    json={
+        "url": "https://shop.example.test/offer",
+        "context": {"age_group": "13-15"},
+    },
+)
+
+if response.status_code == 503:
+    # A video link, and the video platform's daily allowance is used up.
+    retry_after_seconds = int(response.headers["Retry-After"])
+else:
+    result = response.json()
+    if result["verification"] == "unverified":
+        pass  # Not checked: apply your own policy.
+    elif result["recommended_action"] != "none":
+        pass  # Show it to a person, or monitor it, as your policy says.
+```
+</CodeGroup>
+
+## Limits
+
+- A link is a signal about a destination, not about the person who sent it or the conversation around it. Use it with the conversation endpoints, not instead of them.
+- A website is assessed by the **host**. A page on a large site is read as the site.
+- Only YouTube videos are assessed by the platform's own flags today. Other video platforms are read as websites.
