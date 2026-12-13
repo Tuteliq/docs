@@ -33,11 +33,13 @@ treated as a child. `verification` says how much was checked, so a link that cou
 reported as clean. A checked link costs 1 credit and an `unverified` one is free. Nothing is fetched or stored,
 and only a host, or a video identifier, is looked up. See [Link Assessment](/link-assessment).
 
-### Added: `SVC_4009`, the video platform's daily allowance
+### Added: `unverified_reason` and `retry_after_ms` on link assessment
 
-When the video platform's daily allowance for lookups is used up, a video link is answered with a `503`, the
-error code `SVC_4009` and a `Retry-After` header with the time it resets (midnight Pacific Time). Website links are
-not affected, and nothing is charged.
+When the video platform's daily allowance for lookups is used up, a video link is answered with
+`verification: "unverified"` as any link that could not be checked, and now says why
+(`unverified_reason: "video_quota_reached"`) and when to try again (`retry_after_ms`, the time until the
+allowance resets at midnight Pacific Time). It is not an error status and nothing is charged. Website links are
+not affected.
 
 ## 7 December 2026
 

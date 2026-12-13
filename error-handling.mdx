@@ -57,7 +57,6 @@ All Tuteliq API errors return a consistent JSON structure with a machine-readabl
 | `SVC_4001` | 500 | An unexpected error occurred |
 | `SVC_4005` | 500 | AI analysis service error |
 | `SVC_4007` | 503 | LLM service is temporarily unavailable |
-| `SVC_4009` | 503 | Video links cannot be checked until the video platform's daily allowance for lookups resets. Website links are not affected, and nothing is charged. See [Link Assessment](/link-assessment#errors) |
 
 ### Not Found (NF_5xxx)
 
@@ -156,7 +155,6 @@ Not all errors should be retried. Here's a guide:
 | `VAL_*` | No | Fix the request payload |
 | `SVC_4001`, `SVC_4005` | Yes | Exponential backoff, max 3 retries |
 | `SVC_4007` | Yes | Wait 5-10 seconds, then retry |
-| `SVC_4009` | Yes | Wait for the `Retry-After` header value (the allowance resets at midnight Pacific Time), then retry the video link |
 | `NF_*` | No | Check the endpoint URL or resource ID |
 | `ANALYSIS_6001`, `6006`, `6007` | Yes | Retry once after a short delay |
 | `SUB_7004`, `SUB_7005` | No | Purchase more credits or upgrade your plan |
