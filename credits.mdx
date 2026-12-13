@@ -17,6 +17,7 @@ Every analysis call consumes credits. Credit costs vary by endpoint based on pro
 | `detectBullying` | 2 | Single text analysis |
 | `detectUnsafe` | 2 | Single text analysis |
 | `detectGrooming` | 3 per 10 msgs | 3 credits for every 10 messages, rounded up (`ceil(messages / 10) × 3`), minimum 3 |
+| `assessUrl` | 1 | A shared link assessed without opening it. Free when the link could not be checked (`verification` is `unverified`). See [Link Assessment](/link-assessment) |
 
 ### Fraud Detection
 

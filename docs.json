@@ -142,6 +142,7 @@
               "synthetic-content",
               "voice-streaming",
               "video-analysis",
+            "link-assessment",
               "document-analysis",
               "webhooks",
               "error-handling"
