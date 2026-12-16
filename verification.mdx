@@ -59,6 +59,10 @@ Most verification providers give you OCR and a face match. Tuteliq cross-referen
 
 Verify a user's age from a document, a selfie and a liveness capture. Returns the age bracket, whether the user is a minor, the liveness and face-match results, and a signed audit receipt. No personal data (name, date of birth, document number) is returned.
 
+<Note>
+If you collect the selfie in your own interface, tell the user before it is taken that an automated system estimates their age from the photo (EU AI Act Article 50(3)). The [hosted verification page](/verification/cross-device-flow) already shows this notice.
+</Note>
+
 ### Verification modes
 
 The mode is set by your verification settings, per country and region, not by a request field. Send `country` (and `region`) to select the mode and age threshold your settings define for that user.
@@ -184,6 +188,10 @@ Documents must be a clear, well-lit photo in JPEG or PNG format. Maximum file si
 `POST /api/v1/verify/identity/submit`
 
 Full KYC identity verification combining document authentication, face matching, liveness detection, and country-specific national-ID validation. Assure plan and above.
+
+<Note>
+If you collect the selfie in your own interface, tell the user before it is taken that an automated system estimates their age from the photo (EU AI Act Article 50(3)). The [hosted verification page](/verification/cross-device-flow) already shows this notice.
+</Note>
 
 ### What it checks
 
