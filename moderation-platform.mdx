@@ -70,6 +70,31 @@ Results returned as [`supportive_outreach`](/api-reference/introduction#supporti
 
 `moderation_queue`, `list_incidents`, `get_incident`, `review_incident`, `batch_review_incidents`, `get_incidents_overview` and `get_incident_trends`. See [Moderation Workflows with an AI Agent](/mcp-server/moderation) for how an agent works a queue and what it is allowed to decide.
 
+### Review reason codes
+
+A review can carry a `reason_code` that says why the moderator decided as they did.
+
+| `reason_code` | Meaning |
+|---|---|
+| `confirmed_accurate` | The detection was right. |
+| `false_positive` | The content does not show the harm reported. |
+| `out_of_context` | The words could look harmful, but the wider conversation or setting shows they are not. |
+| `insufficient_severity` | Some concern is present, but it is less serious than reported. |
+| `incorrect_category` | Worth flagging, but under a different harm category. |
+| `requires_law_enforcement` | Referred, or needs referring, to the police or another authority. |
+| `parent_notified` | A parent or guardian was told. |
+| `other` | None of the above. Explain in `reason_comment`. |
+
+A reason code is a label stored with the incident and its audit receipt. It does not change the incident's status or level: the review action does.
+
+### How incidents are grouped
+
+- A second detection of the same harm on the same `external_id`, while its incident is still open, is added to that incident by default instead of opening a new one.
+- Different harms on the same `external_id` are separate incidents.
+- A resolved or dismissed incident is never reopened. A later detection opens a new incident.
+- `conversation_id` groups the incidents of one conversation.
+- An account setting for broader grouping, with every harm found in one message kept together in one case, remains available.
+
 ## Human oversight by design
 
 An MCP token identifies an account, never an individual, so an agent cannot act with a named moderator's authority. Agents can confirm a detection. Downgrading, reclassifying, dismissing and escalating are for people, which keeps a human in the loop for every decision that overrides the model, in line with the human-oversight requirement of EU AI Act Article 14.

@@ -272,6 +272,29 @@ everywhere is safe.
 `messages` with a `sender_role` per turn, and use `context.child_age` and
 `context.participant_age` rather than `age_group`. See [Grooming detection](/grooming-detection).
 
+### Declaring the participants
+
+When your platform knows who is talking to whom, declare it in `context.sender` and `context.recipients`. Declaring the sender and recipients (role, age group, relationship) helps the API tell family conversations between adults, or with their own children, apart from contact between unrelated adults and children. These are declared by your platform, never inferred from the text.
+
+| Field | Description |
+|-------|-------------|
+| `sender.role` | `child`, `teen`, `adult`, `guardian`, `educator`, `staff` or `unknown`. |
+| `sender.age_group` | The sender's age group, for example `"8-10"`. |
+| `recipients[]` | Up to 20 recipients. Each takes `role` and `age_group` as above. |
+| `recipients[].relationship_to_sender` | `guardian_of_sender`, `child_of_sender`, `sibling`, `peer`, `educator_of_sender`, `student_of_sender`, `staff`, `none` or `unknown`. |
+
+```json
+{
+  "text": "message to analyze",
+  "context": {
+    "sender": { "role": "adult" },
+    "recipients": [
+      { "role": "child", "age_group": "10-12", "relationship_to_sender": "child_of_sender" }
+    ]
+  }
+}
+```
+
 ### Choosing a conversation setting
 
 `context.conversation_type` tells the detectors where a conversation took place, so a
