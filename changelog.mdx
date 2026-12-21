@@ -39,6 +39,10 @@ Every moderator review `reason_code` is now described, including how a code diff
 
 A disclosure (someone telling of a harm happening now and asking for help) now opens an incident only when the request sets `options.supportive_outreach: true`, in the support lane; by default it is returned in the API response only, with every field needed to handle it. Urgent results always open an incident. A recorded report carries `reported_by`. See [Reports and disclosures](/moderation-platform#reports-and-disclosures).
 
+### Changed: `is_bullying` on a review without bullying
+
+A bullying result that asks for review because a person may be at risk, while no bullying was found, now returns `is_bullying: false` with `recommended_action: flag_for_review` and an `action_detail` saying why. Route on `recommended_action`, not on `is_bullying` alone: a check of `is_bullying` by itself will see fewer `true` values for cases that still need review.
+
 ### Improved: family conversations
 
 Declared participants (`context.sender` and `context.recipients`) are now taken into account, so family conversations between adults or with their own children are told apart from contact between unrelated adults and children. Bullying, coercive control and distress results are also more precise in everyday family conversations. See [Declaring the participants](/api-reference/introduction#declaring-the-participants).
