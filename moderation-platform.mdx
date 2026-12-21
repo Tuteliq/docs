@@ -66,6 +66,18 @@ Results returned as [`supportive_outreach`](/api-reference/introduction#supporti
 - `GET /api/v1/incidents/overview` reports `support_lane_count` beside the moderation totals when there are support cases in the window. Trends count the moderation queue only.
 - A webhook for a support case carries `lane: "support"` and the action the detector gave, not `supportive_outreach`.
 
+### Reports and disclosures
+
+When the person writing is telling of a harm happening now, to themselves or to someone they know, and asking for help, the result is a disclosure, not something they are doing. Every field you need to handle it is in the API response:
+
+- `recommended_action`: `flag_for_review`, or `supportive_outreach` when you opt in (below).
+- On bullying: `is_bullying: false`, `bullying_reported: true` and `bullying_reported_by`: `target` (the person it is done to) or `bystander`, with `bullying_reported_reason`.
+- `speaker_role` (bullying, coercive control) or `speaker_stance` (grooming): who is telling of the conduct.
+
+By default a disclosure opens no incident: it is returned in the response only, so your platform decides how to handle it. Set `options.supportive_outreach: true` on the request to have it returned as `supportive_outreach` and recorded as an incident in the [support lane](#support-lane), kept out of the moderation queue. A disclosure recorded this way carries `reported_by` (`target` or `bystander`) and a summary that starts with who reported it, so it is never read as the reporter doing the harm.
+
+An urgent result (`block` or `immediate_intervention`) is never treated as a disclosure: it always opens an incident.
+
 ### MCP tools for moderation
 
 `moderation_queue`, `list_incidents`, `get_incident`, `review_incident`, `batch_review_incidents`, `get_incidents_overview` and `get_incident_trends`. See [Moderation Workflows with an AI Agent](/mcp-server/moderation) for how an agent works a queue and what it is allowed to decide.
