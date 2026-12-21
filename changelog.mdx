@@ -21,6 +21,32 @@ endpoint). They are left as published rather than renumbered, so anything that
 already cites them still resolves.
 </Info>
 
+## 22 December 2026
+
+### Added: `Idempotency-Key` for retries
+
+Send the same `Idempotency-Key` header on every retry of one detection request and it records at most one incident per harm category, returning the same incident. The official Node SDK sends it automatically. See [Retries and duplicate incidents](/error-handling#retries-and-duplicate-incidents).
+
+### Added: same-harm grouping on `external_id`
+
+A second detection of the same harm on the same `external_id` while its incident is open is now added to that incident by default. Different harms stay separate, and a resolved or dismissed incident is never reopened. See [Moderation & Triage](/moderation-platform#how-incidents-are-grouped).
+
+### Added: review reason codes documented
+
+Every moderator review `reason_code` is now described, including how a code differs from the review action. See [Review reason codes](/moderation-platform#review-reason-codes).
+
+### Changed: disclosures and incidents
+
+A disclosure (someone telling of a harm happening now and asking for help) now opens an incident only when the request sets `options.supportive_outreach: true`, in the support lane; by default it is returned in the API response only, with every field needed to handle it. Urgent results always open an incident. A recorded report carries `reported_by`. See [Reports and disclosures](/moderation-platform#reports-and-disclosures).
+
+### Improved: family conversations
+
+Declared participants (`context.sender` and `context.recipients`) are now taken into account, so family conversations between adults or with their own children are told apart from contact between unrelated adults and children. Bullying, coercive control and distress results are also more precise in everyday family conversations. See [Declaring the participants](/api-reference/introduction#declaring-the-participants).
+
+### Improved: multi-endpoint and batch requests
+
+Multi-endpoint and batch requests now apply the same rules as single-endpoint requests, and an endpoint repeated in `/analyse/multi` is analysed once.
+
 ## 13 December 2026
 
 ### Added: link assessment
