@@ -59,10 +59,13 @@ npm start
 
 <Steps>
   <Step title="Connect Tuteliq">
-    In any channel in your server, type `/tuteliq setup` in the message box and press Enter. Click **Connect with Tuteliq** and sign in to your Tuteliq account in the browser. The link is only for you and expires after 10 minutes, and your API key is never shown or typed in Discord. Prefer to use a key? Choose **Use an API key instead** and paste your key (starts with `tq_`); it is stored encrypted. Setup creates a private #tuteliq-alerts channel, where alerts are posted.
+    In any channel in your server, type `/tuteliq setup` in the message box and press Enter. Click **Connect with Tuteliq**. On the page that opens in your browser, enter your Tuteliq API key or secure token (API keys start with `tq_live_`). The link is only for you and expires after 10 minutes, and your key is never shown in Discord. Prefer to stay in Discord? Choose **Use an API key instead** and paste your key there; it is stored encrypted. Setup creates a private #tuteliq-alerts channel, where alerts are posted.
   </Step>
   <Step title="Choose channels to monitor">
     When setup finishes, click **Monitor all channels** to protect every channel Tuteliq can see, including new ones, or **Choose channels** to pick them. The buttons are in #tuteliq-alerts if you signed in, or in your setup reply if you used a key. You can also run `/tuteliq monitor add #channel` at any time.
+  </Step>
+    <Step title="Set your country">
+    Run `/tuteliq country` with your country code, for example `/tuteliq country GB`, so alerts show crisis lines for your country. Until you set it, alerts show UK crisis lines.
   </Step>
   <Step title="Choose a different alert channel (optional)">
     Alerts go to #tuteliq-alerts. To use another channel, run `/tuteliq alerts channel #channel`.
@@ -205,6 +208,8 @@ Tuteliq's buttons, alerts, cards and replies are available in all 32 languages T
 - **Personal checks:** replies, and the **Check with Tuteliq** menu item, follow the person's own Discord language.
 
 The explanation of why a message was flagged is written by Tuteliq in English, whatever the language.
+
+Crisis lines in alerts follow the country you set with `/tuteliq country`, not the language.
 
 ## Check messages on your own account
 
