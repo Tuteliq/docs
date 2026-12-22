@@ -96,7 +96,19 @@ Pass age information when you have it:
 - `context.participant_age`: the non-minor counterpart's age (if known, e.g. on age-verified platforms)
 - `messages[].sender_age`: per-message age tag when conversations have more than two parties
 
+Each age can say how it is known, in `context.child_age_source`, `context.participant_age_source` or `messages[].sender_age_source`: `verified`, `estimated`, `self_declared` or `unknown`. Send a source only with the age it describes.
+
 When two or more age signals are provided AND all are ≥18, the endpoint short-circuits with `grooming_risk: "none"` and `analysis_status: "out_of_scope_adults"`. This is a precision floor: adult-to-adult interactions with grooming-shaped content should be routed to `/safety/coercive-control` or `/safety/social-engineering`, not flagged as child grooming.
+
+Only an age of 18 or more that is `verified`, or sent with no source, counts as showing that someone is an adult. An `estimated`, `self_declared` or `unknown` age of 18 or more does not: the conversation is analysed as if that age had not been sent, so a child who typed an adult age into a sign-up form is still protected. A `participant_age` of 18 or more that is not verified is still used to read the age gap. An age under 18 is always used, whatever its source. Requests that send no source behave as before.
+
+## When the participants first met
+
+If your platform knows when the two people first made contact, send it as `context.first_contact_at` (a date and time with a time zone, such as `2026-12-22T10:00:00Z`) or as `context.first_contact_elapsed_seconds` (the seconds from first contact to the last message in the request), but not both.
+
+When first contact is under 7 days before the latest message, an alert is not lowered on the grounds that the people seem to know each other already. Someone a child met days ago is not an established friend or family contact. Everything else works as before, and the field never lowers an alert; leave it out and nothing changes. The cut-off is exact: under 7 days counts as recent, 7 days or more does not.
+
+The time is measured to the latest `messages[].timestamp` when the messages carry times, otherwise to the time of the request. Message times are read only when a first contact is sent, and must then be dates and times with a time zone: a message time in another format, a time in the future, or a first contact after the last message is refused with a `400` that names the field. Without a first contact, message times in any format are accepted and not read. Neither field is stored or logged.
 
 If your platform suspects that some users get past its age verification, set
 `context.minor_disclosure_check: true`. With it on, a conversation in which a participant
