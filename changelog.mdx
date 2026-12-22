@@ -47,6 +47,20 @@ Declared participants (`context.sender` and `context.recipients`) are now taken 
 
 Multi-endpoint and batch requests now apply the same rules as single-endpoint requests, and an endpoint repeated in `/analyse/multi` is analysed once.
 
+### Added: how a declared age is known (grooming)
+
+`/safety/grooming` accepts `child_age_source`, `participant_age_source` and `messages[].sender_age_source`: `verified`, `estimated`, `self_declared` or `unknown`. Only a verified adult age, or one sent with no source, counts as showing that someone is an adult; an estimated, self-declared or unknown adult age no longer takes a conversation out of scope. Requests without a source behave as before. See [Age signals](/grooming-detection#age-signals-strengthen-the-verdict).
+
+### Added: first contact and message times (grooming)
+
+`/safety/grooming` accepts `context.first_contact_at` or `context.first_contact_elapsed_seconds`, and a time on each message. When the participants first made contact under 7 days before the latest message, an alert is not lowered on the grounds that they seem to know each other already. The cut-off is exact: under 7 days is recent, 7 days or more is not. The field only ever keeps an alert; leave it out and nothing changes. With a first contact, message times must be dates and times with a time zone, and another format is refused with a `400`. See [When the participants first met](/grooming-detection#when-the-participants-first-met).
+
+### Improved: repeated mockery after an objection (bullying)
+
+Mockery that carries on after the person has objected is kept for review when the conversation is sent as unnamed lines.
+
+The detector version reported by the health endpoint moves to `tuteliq-detect-v5.20261230`. The last step of that move only documents the message time format and changes no verdict.
+
 ## 13 December 2026
 
 ### Added: link assessment
