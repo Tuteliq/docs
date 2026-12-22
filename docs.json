@@ -316,25 +316,9 @@
             ]
           },
           {
-            "group": "Admin",
-            "pages": [
-              "DELETE /api/v1/admin/retention/phash",
-              "GET /api/v1/admin/breach/",
-              "GET /api/v1/admin/breach/{id}",
-              "GET /api/v1/admin/ids/stats",
-              "GET /api/v1/admin/ids/threats",
-              "GET /api/v1/admin/ids/threats/{id}",
-              "PATCH /api/v1/admin/breach/{id}",
-              "POST /api/v1/admin/breach/",
-              "POST /api/v1/admin/ids/webhook",
-              "POST /api/v1/admin/retention/cleanup"
-            ]
-          },
-          {
             "group": "Health",
             "pages": [
               "GET /health",
-              "GET /health/dependencies",
               "GET /live",
               "GET /ready"
             ]
