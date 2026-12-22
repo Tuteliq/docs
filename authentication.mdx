@@ -6,7 +6,7 @@ description: How to authenticate with the Tuteliq API
 keywords: [API key, bearer token, auth, x-api-key]
 ---
 
-Every request to the Tuteliq API must include a valid API key. You can create and manage keys from the [Tuteliq Dashboard](https://tuteliq.ai/dashboard).
+Every request to the Tuteliq API must include a valid API key. You can create and manage keys from the [Tuteliq Dashboard](https://tuteliq.ai/dashboard), under **Developer → Platform Integrations**. If the key is missing or wrong, the API returns a `401` error. See [Error Handling](/error-handling) for the codes.
 
 ## Authentication methods
 
@@ -14,7 +14,7 @@ Tuteliq supports two ways to pass your API key. Both are equivalent; use whichev
 
 ### Bearer token
 
-Pass the key in the `Authorization` header:
+A bearer token is simply your API key with the word "Bearer" in front of it. Pass it in the `Authorization` header (a header is a small piece of information sent along with each request):
 
 ```bash
 curl https://api.tuteliq.ai/api/v1/safety/unsafe \
@@ -29,6 +29,8 @@ Pass the key in a dedicated header:
 curl https://api.tuteliq.ai/api/v1/safety/unsafe \
   -H "x-api-key: YOUR_API_KEY"
 ```
+
+These examples show only how to send the key. A real request also needs the content you want to check: see the [Quickstart](/quickstart) for a complete example.
 
 <Info>If both headers are present, `Authorization: Bearer` takes precedence.</Info>
 
@@ -59,7 +61,7 @@ curl https://api.tuteliq.ai/api/v1/safety/unsafe \
 
 ## Environments and tiers
 
-Each API key is scoped to an environment. The environment determines which rate-limit tier applies:
+Each API key is linked to an environment. The environment determines which rate-limit tier applies:
 
 | Environment   | Tier      | Rate limit     |
 |---------------|-----------|----------------|

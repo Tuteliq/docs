@@ -167,6 +167,8 @@ Not all errors should be retried. Here's a guide:
 
 ### Exponential backoff example
 
+Exponential backoff means waiting a little longer after each failed try, for example 1 second, then 2, then 4, so a busy service has time to recover instead of being hit again straight away.
+
 <CodeGroup>
 ```typescript Node.js
 async function withRetry<T>(fn: () => Promise<T>, maxRetries = 3): Promise<T> {

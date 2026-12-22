@@ -21,8 +21,8 @@ When you send a request to any Safety endpoint, Tuteliq first normalizes the inp
 Language detection uses a layered approach for maximum reliability:
 
 1. **Explicit code**: If you pass a `language` parameter, it is used directly.
-2. **Trigram detection**: If no explicit language is given, the API runs trigram-based analysis on the input text.
-3. **LLM confirmation**: The LLM also identifies the content language during analysis. When the LLM's detection is a supported language, it takes precedence; this ensures correct detection for closely related languages like Norwegian, Swedish, and Danish.
+2. **Trigram detection**: If no explicit language is given, the API runs trigram-based analysis on the input text (it looks at common three-letter patterns, which differ between languages).
+3. **LLM confirmation**: The LLM (the AI language model that reads the content) also identifies the content language during analysis. When the LLM's detection is a supported language, it takes precedence; this ensures correct detection for closely related languages like Norwegian, Swedish, and Danish.
 
 The detected language is used to inject culture-specific analysis guidelines (local slang, idioms, harmful terms, grooming indicators, self-harm coded vocabulary, and filter evasion techniques) into the classification prompts. 32 languages are supported: English (stable), plus all 24 EU official languages, Ukrainian, Norwegian, Turkish, Chinese, Japanese, Korean, Arabic, and Russian (beta). See [Language Support](/languages) for the full list.
 
@@ -50,8 +50,8 @@ Rather than relying on a single model, Tuteliq runs content through specialized 
 | **Radicalisation** | Extremist rhetoric, us-vs-them framing, recruitment patterns, dehumanisation of outgroups |
 | **Emotional Distress** | Pre-vulnerability detection: loneliness, feeling unheard, overwhelm, low self-worth, trust-seeking, withdrawal, family conflict, with exploitation risk assessment |
 | **Tech-Facilitated Gender-Based Violence (TFGBV)** | Image-based abuse, cyber stalking, online harassment, doxing, outing, post-separation abuse, digital coercion, sexualised deepfakes, gendered hate speech |
-| **Age Verification** | Document-based age verification, biometric age estimation, age assurance for platform compliance <Note>Beta: available on Assure and above</Note> |
-| **Identity Verification** | Document verification, liveness detection, identity confirmation to prevent impersonation <Note>Beta: available on Assure and above</Note> |
+
+Tuteliq also offers **age verification** and **identity verification** (beta). These check who a user is rather than looking for harm, so they are covered separately: see [Verification](/verification).
 
 Each classifier produces an independent confidence score. When multiple classifiers fire on the same content (e.g., grooming + sexual exploitation), Tuteliq combines the signals to produce a holistic risk assessment.
 
@@ -97,8 +97,6 @@ The same content carries different risk depending on the child's age. Tuteliq ad
 | **16–17** | Adjusted sensitivity. Recognizes greater autonomy while maintaining protection against grooming, exploitation, and crisis signals. |
 
 You specify the `age_group` in your request context. If omitted, Tuteliq does not assume the speaker is a child: it reads any sign of age from the content, and without one it does not apply child-specific thresholds.
-
-### 5. Response generation
 
 ### Context fields
 
@@ -178,7 +176,7 @@ The `/reports/incident` endpoint converts raw conversation data into structured,
 
 **No training on your data.** Content sent to Tuteliq is used solely for real-time analysis and is not retained for model training. See the [GDPR](/gdpr) section for data retention details.
 
-**Parallel processing.** All harm classifiers in `/analyse/multi` run simultaneously, not sequentially, so checking against all nine KOSA categories costs no more wall-clock time than checking one. Typical p95 for LLM-backed detection is ~1.4s; warm single-endpoint calls land lower.
+**Parallel processing.** All harm classifiers in `/analyse/multi` run simultaneously, not sequentially, so checking against all nine KOSA categories takes no longer to come back than checking one. Typically, 95% of AI-based checks (the "p95") return within about 1.4 seconds; single checks are often faster.
 
 **Policy-configurable.** Use the `/policy/` endpoint to adjust detection thresholds, category weights, and moderation rules for your specific use case, without changing your integration code.
 
