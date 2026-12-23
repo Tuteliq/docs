@@ -141,7 +141,7 @@ def verify_webhook_signature(raw_body: bytes, signature: str, secret: str) -> bo
 
 ## Retry Policy
 
-If your endpoint returns an error or does not respond, Tuteliq tries the delivery 3 times within a few seconds. A `4xx` response is not retried, because it means your endpoint rejected the event.
+If your endpoint returns a server error (`5xx`) or does not respond, Tuteliq tries the delivery 3 times over about half a minute. Only a `5xx` response or no response is retried. A `4xx` response is not retried, because it means your endpoint rejected the event.
 
 Failed deliveries are not kept and cannot be replayed. After 10 failed deliveries in a row, the webhook is switched off.
 
