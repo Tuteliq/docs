@@ -629,7 +629,7 @@ es.addEventListener("expired", () => {
 });
 ```
 
-The events endpoint does **not** require authentication. The session ID has 128 bits of entropy and is single-use; treat it as a secret-equivalent for the lifetime of the session.
+The events endpoint needs no API key, by design. It is protected by the long, random session ID, which expires after 30 minutes (60 at most). It returns the session's status and result, including the age, but never a name, date of birth or document number. **Treat the session link as private**: don't log it, share it, or put it anywhere other people can see it.
 
 ### Option B: Polling
 
