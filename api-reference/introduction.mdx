@@ -487,7 +487,9 @@ Tuteliq is **fully stateless**: every API call is independent, and no conversati
 
 ## Sandbox Mode
 
-A sandbox account and its API keys work only in the Tuteliq sandbox. Calls to the API with a sandbox key, or with any key of a sandbox account, return `403` with error code `SUB_7008` and a link to [upgrade](https://tuteliq.ai/pricing).
+A sandbox account and its API keys work only in the Tuteliq sandbox. Calls to the API with any key of a sandbox account return `403` with error code `SUB_7008` and a link to [upgrade](https://tuteliq.ai/pricing).
+
+A sandbox key on a paid account is different: it works on the API and uses credits as normal.
 
 ## Rate Limits
 
@@ -495,6 +497,7 @@ Rate limits are enforced per API key per minute, based on your plan:
 
 | Plan | Requests/min | Detection credits/mo |
 |------|-------------|----------------------|
+| Community ($19/mo) | No API access: works only through the Tuteliq app for Discord | 3,000 |
 | Build ($99/mo) | 1,000 | 25,000 |
 | Assure ($499/mo) | 5,000 | 150,000 |
 | Enterprise | 10,000 | Custom |
@@ -521,24 +524,7 @@ When exceeded, the API returns `429 Too Many Requests` with a `Retry-After` head
 
 ## Credits
 
-Each endpoint consumes a different number of credits:
-
-| Endpoint | Credits | Notes |
-|----------|---------|-------|
-| Text detection (bullying, grooming, unsafe, etc.) | 1 | Per call |
-| Grooming / Emotions (with history) | 1 per 10 messages | `ceil(messages / 10)`, minimum 1 |
-| Action plan | 2 | Longer generation |
-| Incident report | 3 | Structured output |
-| Synthetic content (text) | 2 | AI-generated text detection |
-| Synthetic content (image) | 5 | Forensic vision + classification |
-| Synthetic content (audio) | 4 | Transcription + classification |
-| Synthetic content (video) | 2 + 3/frame + 2 (audio) | Frame extraction + forensic vision + transcription |
-| Image analysis | 3 | Vision + OCR + safety |
-| Voice analysis | 5 | Transcription + safety |
-| Age verification | 5 | Document/biometric |
-| Document analysis | Dynamic | `max(3, pages × endpoints)`, [details](/document-analysis#credit-pricing) |
-| Video analysis | 10 | Frame extraction + per-frame analysis |
-| Identity verification | 10 | Document auth + face match + liveness |
+Each endpoint uses a different number of credits. See [Pricing & Credits](/credits) for the current cost of every endpoint.
 
 Every response includes `credits_used` and credit balance headers:
 
