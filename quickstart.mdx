@@ -55,19 +55,22 @@ If you're using Node.js, save the example in a file ending in `.mjs` (for exampl
     console.log(result.credits_used); // 2
     ```
     ```python Python
-    import os
+    import asyncio, os
     from tuteliq import Tuteliq
 
-    client = Tuteliq(api_key=os.environ["TUTELIQ_API_KEY"])
+    async def main():
+        client = Tuteliq(api_key=os.environ["TUTELIQ_API_KEY"])
 
-    result = client.detect_unsafe(
-        content="Hey, want to meet up after school? Don't tell your parents.",
-        age_group="10-12",
-    )
+        result = await client.detect_unsafe(
+            "Hey, want to meet up after school? Don't tell your parents.",
+            context={"age_group": "10-12"},
+        )
 
-    print(result.severity)      # "high"
-    print(result.categories)    # ["sexual_exploitation"]
-    print(result.credits_used)  # 2
+        print(result.severity)      # "high"
+        print(result.categories)    # ["sexual_exploitation"]
+        print(result.credits_used)  # 2
+
+    asyncio.run(main())
     ```
     ```bash cURL
     curl -X POST https://api.tuteliq.ai/api/v1/safety/unsafe \
@@ -122,15 +125,23 @@ If you're using Node.js, save the example in a file ending in `.mjs` (for exampl
     console.log(result.recommended_action);  // "Block and report to platform administrators"
     ```
     ```python Python
-    result = client.detect_social_engineering(
-        content="I'm from your school's IT department. I need your password to fix your account urgently.",
-        context={"age_group": "10-12"},
-    )
+    import asyncio, os
+    from tuteliq import Tuteliq
 
-    print(result.detected)            # True
-    print(result.severity)            # 0.89
-    print(result.categories)          # [{"tag": "AUTH_IMPERSONATION", "label": "Authority Impersonation", "confidence": 0.92}]
-    print(result.recommended_action)  # "Block and report to platform administrators"
+    async def main():
+        client = Tuteliq(api_key=os.environ["TUTELIQ_API_KEY"])
+
+        result = await client.detect_social_engineering(
+            "I'm from your school's IT department. I need your password to fix your account urgently.",
+            context={"age_group": "10-12"},
+        )
+
+        print(result.detected)            # True
+        print(result.severity)            # 0.89
+        print(result.categories)          # [{"tag": "AUTH_IMPERSONATION", "label": "Authority Impersonation", "confidence": 0.92}]
+        print(result.recommended_action)  # "Block and report to platform administrators"
+
+    asyncio.run(main())
     ```
     ```bash cURL
     curl -X POST https://api.tuteliq.ai/api/v1/fraud/social-engineering \
