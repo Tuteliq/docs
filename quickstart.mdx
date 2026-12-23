@@ -56,14 +56,14 @@ If you're using Node.js, save the example in a file ending in `.mjs` (for exampl
     ```
     ```python Python
     import asyncio, os
-    from tuteliq import Tuteliq
+    from tuteliq import Tuteliq, AnalysisContext
 
     async def main():
         client = Tuteliq(api_key=os.environ["TUTELIQ_API_KEY"])
 
         result = await client.detect_unsafe(
             "Hey, want to meet up after school? Don't tell your parents.",
-            context={"age_group": "10-12"},
+            context=AnalysisContext(age_group="10-12"),
         )
 
         print(result.severity)      # "high"
@@ -126,14 +126,14 @@ If you're using Node.js, save the example in a file ending in `.mjs` (for exampl
     ```
     ```python Python
     import asyncio, os
-    from tuteliq import Tuteliq
+    from tuteliq import Tuteliq, AnalysisContext
 
     async def main():
         client = Tuteliq(api_key=os.environ["TUTELIQ_API_KEY"])
 
         result = await client.detect_social_engineering(
             "I'm from your school's IT department. I need your password to fix your account urgently.",
-            context={"age_group": "10-12"},
+            context=AnalysisContext(age_group="10-12"),
         )
 
         print(result.detected)            # True
