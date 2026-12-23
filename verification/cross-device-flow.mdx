@@ -19,7 +19,7 @@ You create a session on your server, hand the user a URL or QR code that opens T
 Verify a user's age in three steps with a hosted verification session. This is the exact flow you can try interactively in the API Playground in your dashboard, the document scan, selfie, and liveness checks all happen on Tuteliq's hosted page, so you never handle the user's ID or biometric data yourself.
 
 <Note>
-  Hosted age verification requires the Assure plan or above and costs 10 credits for liveness-only or 20 credits for a full document verification. You'll need an API key, create one under **API Keys** in your dashboard.
+  Hosted age verification is available on the Build plan and above and costs 10 credits for liveness-only or 20 credits for a full document verification. You'll need an API key, create one under **API Keys** in your dashboard.
 </Note>
 
 ### How it works
@@ -302,7 +302,7 @@ When an address is set, the hosted page shows the user a **Return to** link to i
 
 | Mode | Returns | Minimum tier |
 |---|---|---|
-| `age` | Verified age, `is_minor` boolean, document OCR fields, document validation checks, face match, liveness. Returned to your server so you can drive your age gate, then destroyed on Tuteliq's side. | Assure |
+| `age` | Verified age, `is_minor` boolean, document OCR fields, document validation checks, face match, liveness. Returned to your server so you can drive your age gate, then destroyed on Tuteliq's side. | Build |
 | `identity` | Full KYC payload: name, date of birth, document type, country, document validity, face match score, liveness. | Assure |
 
 Both modes return the verified data to **your** server so you can act on it. Tuteliq does not retain any of it after the response is sent. See [Zero retention](#zero-retention) below.
