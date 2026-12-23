@@ -59,7 +59,11 @@ Multi-endpoint and batch requests now apply the same rules as single-endpoint re
 
 Mockery that carries on after the person has objected is kept for review when the conversation is sent as unnamed lines.
 
-The detector version reported by the health endpoint moves to `tuteliq-detect-v5.20261230`. The last step of that move only documents the message time format and changes no verdict.
+### Fixed: batch grooming items read age sources and first contact
+
+Grooming items in `/batch/analyze` now read the age sources and the first contact as `/safety/grooming` does: an estimated, self-declared or unknown adult age is set aside, and an invalid first contact fails that item alone.
+
+The detector version reported by the health endpoint moves to `tuteliq-detect-v5.20261231`. The step to `v5.20261230` only documented the message time format and changed no verdict.
 
 ## 13 December 2026
 
