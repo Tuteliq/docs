@@ -213,12 +213,12 @@ include `request_id`:
 ```json
 {
   "error": {
-    "code": "RATE_LIMIT_EXCEEDED",
-    "message": "You have exceeded your rate limit of 300 requests per minute.",
+    "code": "RATE_2001",
+    "message": "You have exceeded your rate limit of 1,000 requests per minute.",
     "suggestion": "Upgrade to Assure for 5,000 requests per minute.",
     "details": {
       "tier": "build",
-      "limit": 300,
+      "limit": 1000,
       "window": "1 minute",
       "retry_after_seconds": 42
     },
@@ -540,15 +540,15 @@ X-Monthly-Limit: 50,000
 
 | Code | HTTP | Description |
 |------|------|-------------|
-| `AUTH_REQUIRED` | 401 | No API key provided |
-| `AUTH_INVALID_KEY` | 401 | API key is invalid or unrecognized |
-| `AUTH_EXPIRED_KEY` | 401 | API key has expired |
-| `AUTH_INACTIVE_KEY` | 401 | API key is inactive |
-| `RATE_LIMIT_EXCEEDED` | 429 | Rate limit exceeded for your tier |
-| `MESSAGE_LIMIT_REACHED` | 429 | Monthly credit limit reached |
-| `TIER_ACCESS_DENIED` | 403 | Endpoint not available on your tier |
-| `VAL_INVALID_INPUT` | 400 | Request body or parameters failed validation |
-| `SVC_INTERNAL_ERROR` | 500 | Unexpected internal error (safe to retry) |
+| `AUTH_1001` | 401 | No API key provided |
+| `AUTH_1002` | 401 | API key is invalid or unrecognised |
+| `AUTH_1004` | 401 | API key is inactive |
+| `AUTH_1005` | 401 | API key has expired |
+| `RATE_2001` | 429 | Rate limit exceeded for your plan |
+| `SUB_7004` | 402 | Credit balance is empty |
+| `SUB_7006` | 403 | Endpoint not available on your plan |
+| `VAL_3001` | 400 | Request body or parameters failed validation |
+| `SVC_4001` | 500 | Unexpected internal error (safe to retry) |
 
 For the full error reference and retry strategies, see [Error Handling](/error-handling).
 
