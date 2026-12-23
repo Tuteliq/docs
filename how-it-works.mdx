@@ -172,7 +172,7 @@ The `/reports/incident` endpoint converts raw conversation data into structured,
 
 ## Architecture principles
 
-**Fully stateless.** Every API call is independent; Tuteliq never stores conversation text, context, or session state between requests. This is a deliberate privacy-by-design decision: when processing children's data under GDPR/COPPA, the safest data is data you never store. Pass conversation history with each request that needs it; results are returned and content is discarded.
+**We never store your users' content.** Messages, images, audio and documents are analysed and then discarded. When a detection needs attention, Tuteliq keeps an incident record by default: the category, severity, scores, a summary with quotes and personal data removed, and any IDs or metadata you send. It is kept for 90 days, and you can turn it off. Pass conversation history with each request that needs it.
 
 **No training on your data.** Content sent to Tuteliq is used solely for real-time analysis and is not retained for model training. See the [GDPR](/gdpr) section for data retention details.
 
