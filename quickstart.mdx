@@ -55,19 +55,22 @@ If you're using Node.js, save the example in a file ending in `.mjs` (for exampl
     console.log(result.credits_used); // 2
     ```
     ```python Python
-    import os
-    from tuteliq import Tuteliq
+    import asyncio, os
+    from tuteliq import Tuteliq, AnalysisContext
 
-    client = Tuteliq(api_key=os.environ["TUTELIQ_API_KEY"])
+    async def main():
+        client = Tuteliq(api_key=os.environ["TUTELIQ_API_KEY"])
 
-    result = client.detect_unsafe(
-        text="Hey, want to meet up after school? Don't tell your parents.",
-        age_group="10-12",
-    )
+        result = await client.detect_unsafe(
+            "Hey, want to meet up after school? Don't tell your parents.",
+            context=AnalysisContext(age_group="10-12"),
+        )
 
-    print(result.severity)      # "high"
-    print(result.categories)    # ["sexual_exploitation"]
-    print(result.credits_used)  # 2
+        print(result.severity)      # "high"
+        print(result.categories)    # ["sexual_exploitation"]
+        print(result.credits_used)  # 2
+
+    asyncio.run(main())
     ```
     ```bash cURL
     curl -X POST https://api.tuteliq.ai/api/v1/safety/unsafe \
@@ -98,24 +101,7 @@ If you're using Node.js, save the example in a file ending in `.mjs` (for exampl
   ```
 
   <Warning>
-    **`/safety/unsafe` is a starting point, not a complete safety layer.** It scores the KOSA
-    harm categories: self-harm, eating disorders, substance use, depression and anxiety
-    indicators, compulsive use, sexual content, violence and hate speech.
-
-    It does not score everything a child-safety layer needs. Peer harassment, exposure or
-    "fisha" accounts and image-based abuse of a named person are scored by
-    [`/safety/bullying`](/bullying-toxicity-detection); grooming trajectories by
-    `/safety/grooming`; extremist recruitment by `/safety/radicalisation`.
-
-    It also returns `unsafe: false` when the sender is *describing* a harm rather than being
-    subject to it: survivor testimony, a news article, a lesson, or a child relaying something
-    they saw elsewhere. That is deliberate, and it keeps protective speech out of your review
-    queue. It does mean a message another detector would flag can come back clear here.
-
-    **So `unsafe: false` means "no KOSA-category signal on this endpoint", not "this content is
-    safe."** Pair this endpoint with `/safety/bullying`, or call
-    [`/analyse/multi`](#analyze-multiple-risks-at-once) and let one request cover several
-    detectors.
+    **`/safety/unsafe` is a starting point, not a complete safety layer.** `unsafe: false` means this endpoint found no KOSA-category signal, not that the content is safe. Bullying, grooming and radicalisation have their own detectors: use [`/analyse/multi`](#analyze-multiple-risks-at-once) to run several at once.
   </Warning>
 
   <Tip>
@@ -139,15 +125,23 @@ If you're using Node.js, save the example in a file ending in `.mjs` (for exampl
     console.log(result.recommended_action);  // "Block and report to platform administrators"
     ```
     ```python Python
-    result = client.detect_social_engineering(
-        text="I'm from your school's IT department. I need your password to fix your account urgently.",
-        context={"age_group": "10-12"},
-    )
+    import asyncio, os
+    from tuteliq import Tuteliq, AnalysisContext
 
-    print(result.detected)            # True
-    print(result.severity)            # 0.89
-    print(result.categories)          # [{"tag": "AUTH_IMPERSONATION", "label": "Authority Impersonation", "confidence": 0.92}]
-    print(result.recommended_action)  # "Block and report to platform administrators"
+    async def main():
+        client = Tuteliq(api_key=os.environ["TUTELIQ_API_KEY"])
+
+        result = await client.detect_social_engineering(
+            "I'm from your school's IT department. I need your password to fix your account urgently.",
+            context=AnalysisContext(age_group="10-12"),
+        )
+
+        print(result.detected)            # True
+        print(result.severity)            # 0.89
+        print(result.categories)          # [{"tag": "AUTH_IMPERSONATION", "label": "Authority Impersonation", "confidence": 0.92}]
+        print(result.recommended_action)  # "Block and report to platform administrators"
+
+    asyncio.run(main())
     ```
     ```bash cURL
     curl -X POST https://api.tuteliq.ai/api/v1/fraud/social-engineering \

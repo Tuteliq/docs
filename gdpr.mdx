@@ -16,28 +16,24 @@ Tuteliq provides built-in endpoints for GDPR data subject rights so you can fulf
 
 ### Right to Erasure (Article 17)
 
-Delete all stored data associated with a user account, including analysis history, cached results, and metadata.
+Delete all stored data for your account, across all of its API keys. This cannot delete a single end user's data.
 
 ```bash
-curl -X DELETE https://api.tuteliq.ai/account/data \
-  -H "Authorization: Bearer YOUR_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{ "user_id": "usr_abc123", "confirm": true }'
+curl -X DELETE https://api.tuteliq.ai/api/v1/account/data \
+  -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
 **Response:**
 
 ```json
 {
-  "status": "accepted",
-  "deletion_id": "del_xyz789",
-  "estimated_completion": "2026-02-16T13:00:00Z",
-  "records_queued": 142
+  "message": "...",
+  "deleted_count": 142
 }
 ```
 
 <Note>
-  Erasure requests are processed asynchronously. Most deletions complete within 1 hour. You will receive a `deletion.completed` webhook event if webhooks are configured.
+  Erasure runs immediately and deletes data for the whole account, across all of its API keys. It cannot delete one end user's data, so any `user_id` you send is ignored.
 </Note>
 
 ### Right to Data Portability (Article 20)

@@ -40,9 +40,7 @@ These examples show only how to send the key. A real request also needs the cont
   ```typescript Node.js
   import { Tuteliq } from "@tuteliq/sdk";
 
-  const tuteliq = new Tuteliq({
-    apiKey: process.env.TUTELIQ_API_KEY,
-  });
+  const tuteliq = new Tuteliq(process.env.TUTELIQ_API_KEY);
   ```
   ```python Python
   import os
@@ -61,15 +59,9 @@ These examples show only how to send the key. A real request also needs the cont
 
 ## Environments and tiers
 
-Each API key is linked to an environment. The environment determines which rate-limit tier applies:
+Each API key is linked to an environment (`production`, `staging`, `development` or `sandbox`), which you choose when you create the key in the dashboard. Keys cannot be moved between environments after creation.
 
-| Environment   | Tier      | Rate limit     |
-|---------------|-----------|----------------|
-| `production`  | Premium   | 1,000 req/min  |
-| `staging`     | Basic     | 300 req/min    |
-| `development` | Free      | 60 req/min     |
-
-You select the environment when creating a key in the dashboard. Keys cannot be moved between environments after creation.
+Rate limits follow your **plan**, not the key's environment. See [Rate Limits](/api-reference/introduction#rate-limits) for each plan's limits.
 
 ## Security
 

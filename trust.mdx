@@ -38,7 +38,7 @@ The **Tuteliq Trust Center** at [trust.tuteliq.ai](https://trust.tuteliq.ai) is 
 | **Encryption** | TLS 1.3 in transit, AES-256 at rest |
 | **Data residency** | EU by default; US region available on request |
 | **Retention** | No user content, ever. The only record kept is the incident report, which is the model's response and contains no content: encrypted at rest by default, or end-to-end encrypted if you register a key. Opt out entirely with `incident_moderation_enabled: false`. |
-| **Erasure** | Full data deletion within 1 hour of request |
+| **Erasure** | All data for your account deleted immediately on request |
 | **Access control** | Role-based access, audit logging, API key scoping |
 | **Incident response** | 24-hour notification for security incidents |
 
@@ -76,7 +76,7 @@ One thing: the **incident report**. It is the model's response, not your content
 
 ### Your controls
 
-- **Full deletion** within 1 hour of a `DELETE /account/data` request
+- **Full deletion** of your account's data, straight away, with a `DELETE /account/data` request
 - **Encryption at rest** (AES-256) for all stored metadata
 - **End-to-end encryption (opt-in)**: register an RSA public key and Tuteliq can no longer decrypt your stored rationales (see below)
 - **EU data residency** by default; US region on request

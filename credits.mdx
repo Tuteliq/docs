@@ -184,4 +184,6 @@ Configure low-balance notifications in the [Dashboard](https://tuteliq.ai/dashbo
 
 ## Sandbox accounts
 
-A sandbox account and its API keys work only in the Tuteliq sandbox. Calls to the API with a sandbox key, or with any key of a sandbox account, return `403` with error code `SUB_7008` and a link to upgrade. Upgrade to a paid plan to call the API.
+A sandbox account and its API keys work only in the Tuteliq sandbox. Calls to the API with any key of a sandbox account return `403` with error code `SUB_7008` and a link to upgrade. Upgrade to a paid plan to call the API.
+
+A sandbox key on a paid account is different: it works on the API and uses credits as normal.

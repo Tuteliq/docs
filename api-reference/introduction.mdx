@@ -213,12 +213,12 @@ include `request_id`:
 ```json
 {
   "error": {
-    "code": "RATE_LIMIT_EXCEEDED",
-    "message": "You have exceeded your rate limit of 300 requests per minute.",
-    "suggestion": "Upgrade to Assure for 5,000 requests per minute.",
+    "code": "RATE_2001",
+    "message": "You've exceeded your rate limit of 1000 requests per minute.",
+    "suggestion": "Upgrade to Assure ($499/mo) for 5,000 requests/min, or contact sales for a custom limit.",
     "details": {
       "tier": "build",
-      "limit": 300,
+      "limit": 1000,
       "window": "1 minute",
       "retry_after_seconds": 42
     },
@@ -467,18 +467,20 @@ resending history, and without anything being stored server-side. See
 
 ## Stateless by Design
 
-Tuteliq is **fully stateless**: every API call is independent, and no conversation text, context, or session state is retained between requests. This is a deliberate **privacy-by-design** decision, not a missing feature.
+
+Tuteliq **never stores your users' content**: messages, images, audio and documents are analysed and then discarded, and no conversation text, context or session state is kept between requests. This is a deliberate **privacy-by-design** decision, not a missing feature.
+
+**What is kept:** when a detection needs attention, Tuteliq keeps an incident record by default: the category, severity, scores, a summary with quotes and personal data removed, and any IDs or metadata you send. It is kept for 90 days, and you can turn it off.
 
 **Why stateless?**
 
 - **GDPR compliance**: Processing children's data under GDPR/COPPA demands the strictest data minimization. By retaining no cross-request state, there is zero risk of sensitive conversation data persisting in caches, logs, or backups.
 - **No data retention surface**: There is no session store to breach, no conversation cache to leak, and no accumulated history to subpoena. Each request arrives, is analyzed, and the content is discarded.
-- **Simpler compliance audits**: "We store nothing between requests" is the easiest privacy posture to audit and certify.
+- **Simpler compliance audits**: "We never store your users' content" is an easy privacy posture to audit and certify.
 
 **What this means for developers:**
 
 - Pass `context` (age_group, platform, language, conversation_history) with **every request** that needs it.
-- Use `external_id` and `customer_id` to correlate results with your own systems; these are echoed back but not stored.
 - If you need to track risk escalation across a conversation, aggregate results on your side using the `severity`, `risk_score`, and `level` fields returned by each call.
 
 <Info>
@@ -487,7 +489,9 @@ Tuteliq is **fully stateless**: every API call is independent, and no conversati
 
 ## Sandbox Mode
 
-A sandbox account and its API keys work only in the Tuteliq sandbox. Calls to the API with a sandbox key, or with any key of a sandbox account, return `403` with error code `SUB_7008` and a link to [upgrade](https://tuteliq.ai/pricing).
+A sandbox account and its API keys work only in the Tuteliq sandbox. Calls to the API with any key of a sandbox account return `403` with error code `SUB_7008` and a link to [upgrade](https://tuteliq.ai/pricing).
+
+A sandbox key on a paid account is different: it works on the API and uses credits as normal.
 
 ## Rate Limits
 
@@ -495,6 +499,7 @@ Rate limits are enforced per API key per minute, based on your plan:
 
 | Plan | Requests/min | Detection credits/mo |
 |------|-------------|----------------------|
+| Community ($19/mo) | No API access: works only through the Tuteliq app for Discord | 3,000 |
 | Build ($99/mo) | 1,000 | 25,000 |
 | Assure ($499/mo) | 5,000 | 150,000 |
 | Enterprise | 10,000 | Custom |
@@ -521,24 +526,7 @@ When exceeded, the API returns `429 Too Many Requests` with a `Retry-After` head
 
 ## Credits
 
-Each endpoint consumes a different number of credits:
-
-| Endpoint | Credits | Notes |
-|----------|---------|-------|
-| Text detection (bullying, grooming, unsafe, etc.) | 1 | Per call |
-| Grooming / Emotions (with history) | 1 per 10 messages | `ceil(messages / 10)`, minimum 1 |
-| Action plan | 2 | Longer generation |
-| Incident report | 3 | Structured output |
-| Synthetic content (text) | 2 | AI-generated text detection |
-| Synthetic content (image) | 5 | Forensic vision + classification |
-| Synthetic content (audio) | 4 | Transcription + classification |
-| Synthetic content (video) | 2 + 3/frame + 2 (audio) | Frame extraction + forensic vision + transcription |
-| Image analysis | 3 | Vision + OCR + safety |
-| Voice analysis | 5 | Transcription + safety |
-| Age verification | 5 | Document/biometric |
-| Document analysis | Dynamic | `max(3, pages × endpoints)`, [details](/document-analysis#credit-pricing) |
-| Video analysis | 10 | Frame extraction + per-frame analysis |
-| Identity verification | 10 | Document auth + face match + liveness |
+Each endpoint uses a different number of credits. See [Pricing & Credits](/credits) for the current cost of every endpoint.
 
 Every response includes `credits_used` and credit balance headers:
 
@@ -552,15 +540,15 @@ X-Monthly-Limit: 50,000
 
 | Code | HTTP | Description |
 |------|------|-------------|
-| `AUTH_REQUIRED` | 401 | No API key provided |
-| `AUTH_INVALID_KEY` | 401 | API key is invalid or unrecognized |
-| `AUTH_EXPIRED_KEY` | 401 | API key has expired |
-| `AUTH_INACTIVE_KEY` | 401 | API key is inactive |
-| `RATE_LIMIT_EXCEEDED` | 429 | Rate limit exceeded for your tier |
-| `MESSAGE_LIMIT_REACHED` | 429 | Monthly credit limit reached |
-| `TIER_ACCESS_DENIED` | 403 | Endpoint not available on your tier |
-| `VAL_INVALID_INPUT` | 400 | Request body or parameters failed validation |
-| `SVC_INTERNAL_ERROR` | 500 | Unexpected internal error (safe to retry) |
+| `AUTH_1001` | 401 | No API key provided |
+| `AUTH_1002` | 401 | API key is invalid or unrecognised |
+| `AUTH_1004` | 401 | API key is inactive |
+| `AUTH_1005` | 401 | API key has expired |
+| `RATE_2001` | 429 | Rate limit exceeded for your plan |
+| `SUB_7004` | 402 | Credit balance is empty |
+| `SUB_7006` | 403 | Endpoint not available on your plan |
+| `VAL_3001` | 400 | Request body or parameters failed validation |
+| `SVC_4001` | 500 | Unexpected internal error (safe to retry) |
 
 For the full error reference and retry strategies, see [Error Handling](/error-handling).
 

@@ -222,7 +222,7 @@ Always create the session on your server with your API key. **Never expose your 
 ```typescript Node.js
 import { Tuteliq } from "@tuteliq/sdk";
 
-const tuteliq = new Tuteliq({ apiKey: process.env.TUTELIQ_API_KEY });
+const tuteliq = new Tuteliq(process.env.TUTELIQ_API_KEY);
 
 const session = await tuteliq.createVerificationSession({
   mode: "age",                    // "age" or "identity"
@@ -629,7 +629,7 @@ es.addEventListener("expired", () => {
 });
 ```
 
-The events endpoint does **not** require authentication. The session ID has 128 bits of entropy and is single-use; treat it as a secret-equivalent for the lifetime of the session.
+The events endpoint needs no API key, by design. It is protected by the long, random session ID, which expires after 30 minutes (60 at most). It returns the session's status and result, including the age, but never a name, date of birth or document number. **Treat the session link as private**: don't log it, share it, or put it anywhere other people can see it.
 
 ### Option B: Polling
 
@@ -761,7 +761,7 @@ import { Tuteliq } from "@tuteliq/sdk";
 import express from "express";
 
 const app = express();
-const tuteliq = new Tuteliq({ apiKey: process.env.TUTELIQ_API_KEY! });
+const tuteliq = new Tuteliq(process.env.TUTELIQ_API_KEY!);
 
 // Step 1: the signed-in page asks for a session
 app.post("/verify/start", async (req, res) => {
