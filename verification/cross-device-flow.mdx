@@ -222,7 +222,7 @@ Always create the session on your server with your API key. **Never expose your 
 ```typescript Node.js
 import { Tuteliq } from "@tuteliq/sdk";
 
-const tuteliq = new Tuteliq({ apiKey: process.env.TUTELIQ_API_KEY });
+cconst tuteliq = new Tuteliq(process.env.TUTELIQ_API_KEY);
 
 const session = await tuteliq.createVerificationSession({
   mode: "age",                    // "age" or "identity"
@@ -761,7 +761,7 @@ import { Tuteliq } from "@tuteliq/sdk";
 import express from "express";
 
 const app = express();
-const tuteliq = new Tuteliq({ apiKey: process.env.TUTELIQ_API_KEY! });
+const tuteliq = new Tuteliq(process.env.TUTELIQ_API_KEY!);
 
 // Step 1: the signed-in page asks for a session
 app.post("/verify/start", async (req, res) => {
