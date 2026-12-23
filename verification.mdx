@@ -166,7 +166,7 @@ DOB is extracted from multiple sources and cross-referenced. Priority order:
 1. **MRZ** (Machine Readable Zone, the two or three lines of letters, numbers and `<` signs at the bottom of a passport or ID card): Most reliable. Its built-in check numbers are validated against the international standard (ICAO 9303).
 2. **PDF417 barcode** (the wide barcode on the back of US and Canadian driver's licenses): Read using the North American licence data standard (AAMVA).
 3. **OCR labels** (OCR means reading printed text from the photo): Text patterns like "Date of Birth:", "DOB:", date formats.
-4. **Selfie estimation**: AgeNet, our own convolutional age-estimation model, run on our infrastructure (fallback). No LLM and no third-party vision API touches a verification image.
+4. **Selfie estimation**: Our own age-estimation model, run on our infrastructure (fallback). No LLM and no third-party vision API touches a verification image.
 
 When multiple sources disagree, the verification flags the inconsistency.
 
