@@ -61,7 +61,7 @@ If you're using Node.js, save the example in a file ending in `.mjs` (for exampl
     client = Tuteliq(api_key=os.environ["TUTELIQ_API_KEY"])
 
     result = client.detect_unsafe(
-        text="Hey, want to meet up after school? Don't tell your parents.",
+        content="Hey, want to meet up after school? Don't tell your parents.",
         age_group="10-12",
     )
 
@@ -123,7 +123,7 @@ If you're using Node.js, save the example in a file ending in `.mjs` (for exampl
     ```
     ```python Python
     result = client.detect_social_engineering(
-        text="I'm from your school's IT department. I need your password to fix your account urgently.",
+        content="I'm from your school's IT department. I need your password to fix your account urgently.",
         context={"age_group": "10-12"},
     )
 
