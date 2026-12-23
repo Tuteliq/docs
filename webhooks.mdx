@@ -66,8 +66,7 @@ Every webhook delivery is an HTTP POST with a JSON body:
     "category": "grooming",
     "severity": "critical",
     "risk_score": 0.96,
-    "summary": "High-confidence grooming pattern detected in text input.",
-    "input_preview": "hey sweetie, this is our little secret..."
+    "summary": "High-confidence grooming pattern detected in text input."
   }
 }
 ```
@@ -142,15 +141,9 @@ def verify_webhook_signature(raw_body: bytes, signature: str, secret: str) -> bo
 
 ## Retry Policy
 
-If your endpoint returns a non-2xx status code or does not respond within **10 seconds**, Tuteliq will retry the delivery:
+If your endpoint returns an error or does not respond, Tuteliq tries the delivery 3 times within a few seconds. A `4xx` response is not retried, because it means your endpoint rejected the event.
 
-| Attempt | Delay         |
-|---------|---------------|
-| 1st retry | 30 seconds  |
-| 2nd retry | 5 minutes   |
-| 3rd retry | 30 minutes  |
-
-After three failed retries, the event is marked as `failed`. You can view and replay failed deliveries from the dashboard or via the API.
+Failed deliveries are not kept and cannot be replayed. After 10 failed deliveries in a row, the webhook is switched off.
 
 ## Managing Webhooks
 
