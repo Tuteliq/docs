@@ -128,10 +128,20 @@ Map each action to a tier, and take nothing below `flag_for_review` as grounds t
 Opt in per request. When a person tells of a harm happening now, to themselves or to someone they know, and asks for help, they need support, not enforcement. Set `options.supportive_outreach: true` and such a result comes back as `recommended_action: supportive_outreach` instead of `flag_for_review` (for distress signals, instead of the `monitor` check-in the detector suggested), so you can route it to a support flow rather than a moderation queue.
 
 - **Off by default.** Without the option nothing changes: the action is `flag_for_review` as before (for distress signals, the suggested `monitor` check-in).
-- **Never lowers anything urgent.** `block` and `immediate_intervention` are returned exactly as they are.
+- **Urgent results stay urgent, with one exception.** `block` and `immediate_intervention` are returned as they are, unless the harm clearly happens away from your platform. See below.
 - **Only the action changes.** Severity, risk score and categories stay on the result, so the seriousness of what was described is still there.
 - **Never applied to the writer's own behaviour.** A message that does the harm itself is handled as it always was.
 - **Covered:** bullying, social engineering, romance scam, mule recruitment, coercive control, vulnerability exploitation, radicalisation, gambling harm and distress signals, and the same results inside `/api/v1/analyse/multi`. Grooming results are not renamed.
+
+**Harm away from your platform.** Your moderators can act on your platform: read a chat, stop a contact, close an account. When someone tells of being hurt at home, at school or on another app, there is nothing on your platform to investigate, and that person needs to be shown where to find help. With the option on, an urgent result of this kind comes back as `supportive_outreach` with `harm_elsewhere: true` and a `harm_elsewhere_reason`.
+
+- The severity and risk score do not change. **Respond quickly:** the harm is as serious as the level says.
+- **Show the emergency number first.** When someone may be in danger right now, a person reading the message needs the emergency number before anything else, then the helplines. Both are in the `support` block of the response (`emergency_number` and `helplines`). They come with the country, so send `context.country`.
+- It applies to urgent results from bullying, social engineering, romance scam, mule recruitment, coercive control and vulnerability exploitation, and to the same results inside `/api/v1/analyse/multi`.
+- It applies only when the harm clearly happens elsewhere and nobody who does it takes part in the conversation. When it happens on your platform, happens online with no other app named, or is unclear, the result stays urgent.
+- It never applies when someone may harm themselves, or to distress signals, radicalisation, gambling harm, grooming, unsafe content or gender-based violence results.
+- Send `context.platform`, so an app named in the text can be told apart from yours.
+- Send the earlier messages in `context.prior_messages`, from everyone in the conversation. When a message from the person who does the harm is left out, the result can only be judged on what the others wrote.
 
 The case is still recorded as an incident with every field. It leaves the default moderation queue and appears in the [support lane](/moderation-platform#support-lane).
 
