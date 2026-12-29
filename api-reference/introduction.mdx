@@ -139,6 +139,7 @@ Opt in per request. When a person tells of a harm happening now, to themselves o
 - It applies only when the harm clearly happens elsewhere and nobody who does it takes part in the conversation. When it happens on your platform, happens online with no other app named, or is unclear, the result stays urgent.
 - It never applies when someone may harm themselves, or to distress signals, radicalisation, gambling harm, grooming, unsafe content or gender-based violence results.
 - Send `context.platform`, so an app named in the text can be told apart from yours.
+- Send the earlier messages in `context.prior_messages`, from everyone in the conversation. When a message from the person who does the harm is left out, the result can only be judged on what the others wrote.
 
 The case is still recorded as an incident with every field. It leaves the default moderation queue and appears in the [support lane](/moderation-platform#support-lane).
 
